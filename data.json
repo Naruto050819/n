@@ -1,27 +1,6 @@
 {
   "resources": [
     {
-      "id": "ex1",
-      "name": "塞尔达传说：王国之泪",
-      "category": "游戏",
-      "tags": [
-        "开放世界",
-        "冒险"
-      ],
-      "platform": "Switch",
-      "language": "日语",
-      "localized": "已汉化",
-      "version": "v1.2.0",
-      "cover": "https://picsum.photos/seed/zelda/640/400",
-      "url": "https://example.com/zelda",
-      "code": "",
-      "rating": 5,
-      "note": "海拉鲁天空与地底的双重探索，究极手建造玩法自由度极高。",
-      "createdAt": "2026-12-18",
-      "source": "任天堂",
-      "favorite": true
-    },
-    {
       "id": "ex2",
       "name": "艾尔登法环",
       "category": "游戏",
@@ -127,5 +106,5 @@
       "favorite": false
     }
   ],
-  "updatedAt": 1797781583617
+  "updatedAt": 1797781868592
 }
