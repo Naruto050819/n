@@ -1,27 +1,6 @@
 {
   "resources": [
     {
-      "id": "ex2",
-      "name": "葬送的芙莉莲",
-      "category": "动漫",
-      "tags": [
-        "奇幻",
-        "治愈"
-      ],
-      "platform": "网页",
-      "language": "日语",
-      "localized": "已汉化",
-      "version": "全28集",
-      "cover": "https://picsum.photos/seed/frieren/640/400",
-      "url": "https://example.com/frieren",
-      "code": "fl01",
-      "rating": 5,
-      "note": "慢节奏治愈系，勇者一行人之后的故事。",
-      "createdAt": "2026-12-16",
-      "source": "朋友推荐",
-      "favorite": true
-    },
-    {
       "id": "ex3",
       "name": "星际穿越",
       "category": "电影",
@@ -41,27 +20,6 @@
       "createdAt": "2026-12-12",
       "source": "影单整理",
       "favorite": false
-    },
-    {
-      "id": "ex4",
-      "name": "三体（全集）",
-      "category": "电子书",
-      "tags": [
-        "科幻",
-        "小说"
-      ],
-      "platform": "Android",
-      "language": "中文",
-      "localized": "无需汉化",
-      "version": "修订版",
-      "cover": "https://picsum.photos/seed/santi/640/400",
-      "url": "https://example.com/santi",
-      "code": "3t88",
-      "rating": 5,
-      "note": "黑暗森林法则，国产科幻天花板。",
-      "createdAt": "2026-12-10",
-      "source": "书单",
-      "favorite": true
     },
     {
       "id": "ex5",
@@ -148,5 +106,5 @@
       "favorite": false
     }
   ],
-  "updatedAt": 1797784068729
+  "updatedAt": 1797784072554
 }
