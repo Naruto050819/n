@@ -609,7 +609,7 @@ document.getElementById('ghTokenSave').onclick=function(){var v=document.getElem
 var drop=document.getElementById('dataDrop');
 if(drop){var btn=document.createElement('button');btn.type='button';btn.id='ghTokenBtn';btn.onclick=openToken;drop.appendChild(btn);var st=document.createElement('div');st.id='ghSyncStatus';st.style.cssText='padding:6px 12px;font-size:12px;opacity:.75;max-width:280px;line-height:1.5';drop.appendChild(st)}
 var origSave=save;
-save=function(){origSave();pendingTs=Date.now();try{localStorage.setItem(TS_KEY,String(pendingTs))}catch(e){}setDirty(true);schedule()};
+save=function(){try{origSave()}catch(e){}try{localStorage.setItem(LS_KEY,JSON.stringify(resources))}catch(e){}pendingTs=Date.now();try{localStorage.setItem(TS_KEY,String(pendingTs))}catch(e){}setDirty(true);schedule()};
 status(token()?'已设置 Token，修改后自动同步':'未填 Token，使用本地数据');
 loadRemote();
 })();
