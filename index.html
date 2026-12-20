@@ -549,5 +549,70 @@ avInput.addEventListener('change',function(){var f=avInput.files[0];avInput.valu
 bgInput.addEventListener('change',function(){var f=bgInput.files[0];bgInput.value='';process(f,1600,1600,false,function(v){save(BG,v,applyBg,'背景')})});
 })();
 </script>
+<!-- GitHub 自动同步 -->
+<script>
+(function(){
+var TOKEN_KEY='naruto_gh_token',TS_KEY='naruto_sync_updated_at',DIRTY_KEY='naruto_sync_dirty';
+var API='https://api.github.com/repos/Naruto050819/n/contents/data.json';
+var syncing=false,queued=false,timer=null,pendingTs=0;
+function token(){try{return (localStorage.getItem(TOKEN_KEY)||'').trim()}catch(e){return ''}}
+function localTs(){try{return +localStorage.getItem(TS_KEY)||0}catch(e){return 0}}
+function isDirty(){try{return localStorage.getItem(DIRTY_KEY)==='1'}catch(e){return false}}
+function setDirty(v){try{if(v)localStorage.setItem(DIRTY_KEY,'1');else localStorage.removeItem(DIRTY_KEY)}catch(e){}}
+function notify(t){if(window.toast)toast(t)}
+function status(t){var el=document.getElementById('ghSyncStatus');if(el)el.textContent=t;var b=document.getElementById('ghTokenBtn');if(b)b.textContent=token()?'🔑 GitHub Token（已设置）':'🔑 设置 GitHub Token'}
+function b64(s){var bytes=new TextEncoder().encode(s),bin='';bytes.forEach(function(x){bin+=String.fromCharCode(x)});return btoa(bin)}
+function unb64(s){var bin=atob(s),bytes=Uint8Array.from(bin,function(c){return c.charCodeAt(0)});return new TextDecoder().decode(bytes)}
+function headers(){return {Authorization:'Bearer '+token(),Accept:'application/vnd.github+json','Content-Type':'application/json'}}
+function parseData(d){if(Array.isArray(d))return {list:d,updatedAt:0};if(d&&Array.isArray(d.resources))return {list:d.resources,updatedAt:+d.updatedAt||0};return null}
+async function loadRemote(){
+var data=null;
+if(token()){try{var r=await fetch(API+'?ref=main&t='+Date.now(),{headers:headers(),cache:'no-store'});if(r.ok){var j=await r.json();data=JSON.parse(unb64(j.content))}}catch(e){}}
+if(!data){try{var r2=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(r2.ok)data=await r2.json()}catch(e){}}
+if(!data){status(token()?'读取 data.json 失败，使用本地数据':'未填 Token，使用本地数据');return 'failed'}
+var p=parseData(data);
+if(!p||!p.list.every(function(x){return x&&x.name&&x.url})){status('data.json 格式不对，使用本地数据');return 'failed'}
+var onlyExamples=resources.length>0&&resources.every(function(x){return String(x.id).indexOf('ex')===0});
+if(!isDirty()&&(p.updatedAt>localTs()||(localTs()===0&&onlyExamples))){
+resources=p.list;
+try{localStorage.setItem(LS_KEY,JSON.stringify(resources));localStorage.setItem(TS_KEY,String(p.updatedAt))}catch(e){}
+setDirty(false);render();status('已从 data.json 读取 '+resources.length+' 条资源');return 'adopted'}
+status(token()?'已连接 GitHub，本地数据为最新':'未填 Token，使用本地数据');return 'kept'}
+function schedule(){if(!token()){status('未填 Token，仅保存在本地');return}status('等待同步到 GitHub…');clearTimeout(timer);timer=setTimeout(syncNow,700)}
+async function syncNow(){
+if(!token())return;if(syncing){queued=true;return}syncing=true;status('正在同步到 GitHub…');
+try{
+for(var attempt=0;attempt<2;attempt++){
+var sha=null;
+var g=await fetch(API+'?ref=main&t='+Date.now(),{headers:headers(),cache:'no-store'});
+if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error('读取 data.json 失败（'+g.status+'）');
+var payload=JSON.stringify({resources:resources,updatedAt:pendingTs||localTs()||Date.now()},null,2)+String.fromCharCode(10);
+var body={message:'同步资源数据到 data.json',content:b64(payload),branch:'main'};if(sha)body.sha=sha;
+var r=await fetch(API,{method:'PUT',headers:headers(),body:JSON.stringify(body)});
+if(r.ok){setDirty(false);status('已同步到 GitHub ✓ '+new Date().toLocaleTimeString());notify('已同步到 GitHub');break}
+if((r.status===409||r.status===422)&&attempt===0)continue;
+throw new Error((r.status===401||r.status===403)?'Token 无效或没有 Contents 写入权限':'同步失败（'+r.status+'）');
+}
+}catch(e){status('同步失败，数据已保存在本地：'+e.message);notify('GitHub 同步失败：'+e.message)}
+syncing=false;if(queued){queued=false;syncNow()}}
+var modal=document.createElement('div');
+modal.id='ghTokenModal';
+modal.style.cssText='display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:16px';
+modal.innerHTML='<div style="background:#fff;color:#111;max-width:460px;width:100%;border-radius:14px;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.3);font-size:14px;line-height:1.6">'+'<h3 style="margin:0 0 8px;font-size:18px">🔑 GitHub 自动同步</h3>'+'<p style="margin:0 0 10px">填入 GitHub Token 后，添加 / 编辑 / 删除 / 收藏会自动提交到仓库的 <b>data.json</b>。Token 只保存在本浏览器的 localStorage，不会提交到仓库；不填则只用本地数据。</p>'+'<p style="margin:0 0 12px">建议用 Fine-grained token，只授权仓库 <b>Naruto050819/n</b> 的 <b>Contents: Read and write</b>。<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">去创建 Token ↗</a></p>'+'<input id="ghTokenInput" type="password" placeholder="github_pat_… 或 ghp_…" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:8px;font-size:14px">'+'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">'+'<button type="button" id="ghTokenClear" style="padding:8px 14px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer">清除 Token</button>'+'<button type="button" id="ghTokenCancel" style="padding:8px 14px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer">取消</button>'+'<button type="button" id="ghTokenSave" style="padding:8px 16px;border-radius:8px;border:0;background:#0969da;color:#fff;cursor:pointer">保存并同步</button></div></div>';
+document.body.appendChild(modal);
+function closeModal(){modal.style.display='none'}
+function openToken(){document.getElementById('ghTokenInput').value=token();modal.style.display='flex';document.getElementById('ghTokenInput').focus()}
+modal.addEventListener('click',function(e){if(e.target===modal)closeModal()});
+document.getElementById('ghTokenCancel').onclick=closeModal;
+document.getElementById('ghTokenClear').onclick=function(){try{localStorage.removeItem(TOKEN_KEY)}catch(e){}closeModal();status('已清除 Token，使用本地数据');notify('已清除 GitHub Token')};
+document.getElementById('ghTokenSave').onclick=function(){var v=document.getElementById('ghTokenInput').value.trim();if(!v){notify('请先填入 Token');return}try{localStorage.setItem(TOKEN_KEY,v)}catch(e){}closeModal();status('Token 已保存，正在同步…');loadRemote().then(function(r){if(r==='kept'){pendingTs=localTs()||Date.now();setDirty(true);syncNow()}})};
+var drop=document.getElementById('dataDrop');
+if(drop){var btn=document.createElement('button');btn.type='button';btn.id='ghTokenBtn';btn.onclick=openToken;drop.appendChild(btn);var st=document.createElement('div');st.id='ghSyncStatus';st.style.cssText='padding:6px 12px;font-size:12px;opacity:.75;max-width:280px;line-height:1.5';drop.appendChild(st)}
+var origSave=save;
+save=function(){origSave();pendingTs=Date.now();try{localStorage.setItem(TS_KEY,String(pendingTs))}catch(e){}setDirty(true);schedule()};
+status(token()?'已设置 Token，修改后自动同步':'未填 Token，使用本地数据');
+loadRemote();
+})();
+</script>
 </body>
 </html>
