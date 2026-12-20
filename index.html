@@ -58,7 +58,7 @@ a{color:inherit;text-decoration:none}input,select,textarea{font:inherit;color:va
 .tags{display:flex;flex-wrap:wrap;gap:7px}.tag{font-size:12px;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
 .card-foot{margin-top:auto;display:flex;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 .card-foot .sp{flex:1}.mini{padding:4px 11px;font-size:13px;border-radius:999px}.mini.liked{color:var(--pink);border-color:var(--pink)}
-.open{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}.open:hover{background:var(--blue2);color:#fff}
+.openlink{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}.openlink:hover{background:var(--blue2);color:#fff}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:20px;padding:64px 24px;text-align:center;color:var(--muted)}
 .empty .big{font-size:46px;margin-bottom:12px}.empty h3{color:var(--ink);margin-bottom:8px}
 footer{text-align:center;color:var(--faint);font-size:13px;padding:26px 16px 40px}
@@ -73,7 +73,7 @@ footer{text-align:center;color:var(--faint);font-size:13px;padding:26px 16px 40p
 .modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
 .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);background:#123;color:#fff;padding:11px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:120;font-size:14px}
 .toast.show{opacity:1;transform:translateX(-50%)}
-@media(max-width:900px){.layout{grid-template-columns:1fr;padding:80px 14px 44px}.sidebar{position:fixed;left:14px;top:76px;width:250px;z-index:90;display:none}.sidebar.open{display:block}.burger{display:block}.me .nm,.logo small{display:none}.hero{padding:24px 20px}.hero h1{font-size:24px}.addbtn{padding:8px 14px}}
+@media(max-width:900px){.layout{grid-template-columns:1fr;padding:80px 14px 44px}.sidebar{position:fixed;left:14px;top:76px;width:250px;z-index:90;display:none}.sidebar.openlink{display:block}.burger{display:block}.me .nm,.logo small{display:none}.hero{padding:24px 20px}.hero h1{font-size:24px}.addbtn{padding:8px 14px}}
 </style>
 </head>
 <body>
@@ -136,7 +136,7 @@ function render(){
  $('listTitle').textContent=view==='fav'?'我的收藏':catName(view);
  let list=items.filter(i=>(view==='all'||(view==='fav'?i.fav:i.cat===view))&&(!query||(i.title+' '+i.desc+' '+(i.tags||[]).join(' ')).toLowerCase().includes(query)));
  const s=$('sort').value;list.sort((a,b)=>s==='old'?a.time-b.time:s==='fav'?(b.fav-a.fav)||(b.time-a.time):b.time-a.time);
- $('grid').innerHTML=list.map(i=>`<article class="card"><div class="card-top"><span class="cat">${catName(i.cat)}</span><span>${fmt(i.time)}</span></div><h3>${esc(i.title)}</h3>${i.desc?`<p class="desc">${esc(i.desc)}</p>`:''}${i.tags&&i.tags.length?`<div class="tags">${i.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</div>`:''}<div class="card-foot"><button class="mini ${i.fav?'liked':''}" data-fav="${i.id}">${i.fav?'★ 已收藏':'☆ 收藏'}</button><span class="sp"></span>${i.link?`<a class="mini open" href="${esc(i.link)}" target="_blank" rel="noopener" style="border:1px solid var(--blue);border-radius:999px;padding:4px 11px">打开资源 ↗</a>`:''}<button class="mini" data-del="${i.id}">删除</button></div></article>`).join('');
+ $('grid').innerHTML=list.map(i=>`<article class="card"><div class="card-top"><span class="cat">${catName(i.cat)}</span><span>${fmt(i.time)}</span></div><h3>${esc(i.title)}</h3>${i.desc?`<p class="desc">${esc(i.desc)}</p>`:''}${i.tags&&i.tags.length?`<div class="tags">${i.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</div>`:''}<div class="card-foot"><button class="mini ${i.fav?'liked':''}" data-fav="${i.id}">${i.fav?'★ 已收藏':'☆ 收藏'}</button><span class="sp"></span>${i.link?`<a class="mini openlink" href="${esc(i.link)}" target="_blank" rel="noopener" style="border:1px solid var(--blue);border-radius:999px;padding:4px 11px">打开资源 ↗</a>`:''}<button class="mini" data-del="${i.id}">删除</button></div></article>`).join('');
  const empty=!list.length;$('empty').hidden=!empty;$('grid').hidden=empty;
  if(empty){$('emptyTitle').textContent=query?'没有找到匹配的资源':view==='fav'?'还没有收藏的资源':'还没有资源';$('emptyText').textContent=query?'换个关键词试试。':'这里只会显示你自己添加的资源，点下方按钮添加第一条。'}
 }
