@@ -45,7 +45,7 @@ a{color:inherit;text-decoration:none}input,select,textarea{font:inherit;color:va
 .nav{display:grid;gap:4px;margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
 .nav button{border:0;background:none;text-align:left;padding:11px 14px;border-radius:12px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
 .nav button:hover{background:var(--soft);color:var(--ink)}
-.nav button.on{background:var(--sky);color:var(--blue);font-weight:700}
+.nav button.on{background:var(--sky);color:#000;font-weight:700}
 .nav .cnt{font-size:12px;color:var(--faint);font-weight:400}
 .hero{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 28px;box-shadow:var(--shadow);display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .hero h1{font-size:26px;margin-bottom:8px}.hero h1 span{color:var(--blue)}
@@ -69,7 +69,7 @@ a{color:inherit;text-decoration:none}input,select,textarea{font:inherit;color:va
 .card-foot .go{flex:1;text-align:center;background:var(--blue);color:#fff;font-weight:700;padding:9px;border-radius:999px;font-size:14px}
 .card-foot .go:hover{background:var(--blue2)}
 .card-foot button{padding:8px 14px;font-size:13px}
-.card-foot button.faved{background:var(--sky);border-color:var(--blue);color:var(--blue);font-weight:700}
+.card-foot button.faved{background:var(--sky);border-color:var(--blue);color:#000;font-weight:700}
 .empty{grid-column:1/-1;text-align:center;padding:64px 20px;background:var(--card);border:1px dashed var(--line);border-radius:20px;color:var(--muted)}
 .empty h3{color:var(--ink);margin-bottom:8px;font-size:18px}
 .empty button{margin-top:16px}
@@ -125,7 +125,7 @@ footer{text-align:center;color:var(--faint);font-size:13px;padding:26px 16px 40p
   </aside>
   <main>
     <section class="hero">
-      <div><h1>欢迎来到 <span>Naruto ACG 资源站</span></h1><p>常回来看看</p></div>
+      <div><h1>NARUTO</h1><p>常回来看看</p></div>
       <div class="who"><div class="avatar" data-avatar title="点击更换头像">N</div><div><b>Naruto</b><small>站长 · 资源整理中</small></div></div>
     </section>
     <div class="sec-head"><h2 id="secTitle">全部资源</h2><span id="secCount"></span>
@@ -151,16 +151,12 @@ footer{text-align:center;color:var(--faint);font-size:13px;padding:26px 16px 40p
 const CATS=[{id:'all',name:'全部资源'},{id:'anime',name:'动画'},{id:'manga',name:'漫画'},{id:'game',name:'游戏'},{id:'music',name:'音乐'},{id:'novel',name:'小说'},{id:'other',name:'其他'}];
 const CATNAME=Object.fromEntries(CATS.map(c=>[c.id,c.name]));
 const GRAD={anime:'linear-gradient(135deg,#00b0f0,#0077c8)',manga:'linear-gradient(135deg,#38bdf8,#2563eb)',game:'linear-gradient(135deg,#0ea5e9,#0369a1)',music:'linear-gradient(135deg,#22d3ee,#0284c7)',novel:'linear-gradient(135deg,#60a5fa,#1d4ed8)',other:'linear-gradient(135deg,#7dd3fc,#0091ea)'};
-const SEED=[
- {id:'s1',title:'示例资源：把你的第一个资源发布到这里',cat:'anime',url:'https://github.com/Naruto050819/n',cover:'',desc:'这是一张示例卡片。点右上角「发布资源」，填上名称、分类和链接，就会生成你自己的资源卡片，并保存在本机浏览器里。',date:'2026-12-20'},
- {id:'s2',title:'示例：漫画资源卡片',cat:'manga',url:'https://github.com/Naruto050819/n',cover:'',desc:'没有封面图时，卡片会自动用蓝白渐变加分类名作封面；填了封面图链接就会显示图片。',date:'2026-12-20'},
- {id:'s3',title:'示例：游戏资源卡片',cat:'game',url:'https://github.com/Naruto050819/n',cover:'',desc:'左侧边栏可以按分类筛选，顶部搜索框可以按名称或简介搜索，卡片右下角可以收藏。',date:'2026-12-20'}
-];
+const SEED=[];
 const $=s=>document.querySelector(s);
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let items=load('resources',null);if(!Array.isArray(items)){items=SEED;save('resources',items)}
-let favs=new Set(load('favs',[]));
+let items=load('resources',null);if(!Array.isArray(items))items=[];items=items.filter(i=>!['s1','s2','s3'].includes(i.id));save('resources',items);
+let favs=new Set(load('favs',[]));['s1','s2','s3'].forEach(id=>favs.delete(id));save('favs',[...favs]);
 let cur='all';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let toastTimer;
