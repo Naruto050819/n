@@ -1,27 +1,6 @@
 {
   "resources": [
     {
-      "id": "ex5",
-      "name": "艾尔登法环",
-      "category": "游戏",
-      "tags": [
-        "魂系",
-        "开放世界"
-      ],
-      "platform": "PC",
-      "language": "中文",
-      "localized": "无需汉化",
-      "version": "v1.16",
-      "cover": "https://picsum.photos/seed/elden/640/400",
-      "url": "https://example.com/elden",
-      "code": "",
-      "rating": 4.5,
-      "note": "交界地受苦之旅，黄金树幽影 DLC 已通关。",
-      "createdAt": "2026-12-08",
-      "source": "Steam",
-      "favorite": false
-    },
-    {
       "id": "ex6",
       "name": "鬼灭之刃 漫画",
       "category": "漫画",
@@ -85,5 +64,5 @@
       "favorite": false
     }
   ],
-  "updatedAt": 1797784074193
+  "updatedAt": 1797784075912
 }
