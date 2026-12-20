@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Naruto 资源库 · 个人资源网站</title>
+<title>Naruto · 个人资源网站</title>
 <meta name="description" content="个人收藏的游戏、动漫、电影、电子书等资源整理站">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>📚</text></svg>">
+<link rel="icon" href="icon.jpg">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('naruto_theme')||'light'}catch(e){}</script>
 <style>
 /* ===== CSS 变量：全站颜色统一从这里改 ===== */
@@ -162,14 +162,14 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 20px 40p
   .welcome{padding:26px 22px}.welcome h1{font-size:24px}
 }
 @media(max-width:520px){.grid{gap:12px}.card-body{padding:12px}.card-body h3{font-size:15px}.card-actions{flex-wrap:wrap}.logo small{display:none}}
-</style>
+.logo img.mark{object-fit:cover;background:#e3f2ff}.welcome{background-image:linear-gradient(120deg,rgba(255,255,255,.72),rgba(227,215,255,.45) 55%,rgba(191,232,255,.35)),url('bg.jpg');background-size:cover;background-position:center}html[data-theme="dark"] .welcome{background-image:linear-gradient(120deg,rgba(24,20,52,.82),rgba(20,35,70,.68)),url('bg.jpg')}</style>
 </head>
 <body>
 <header>
   <div class="nav">
     <div class="logo" onclick="resetAll()" title="回到首页">
-      <span class="mark">📚</span>
-      <span>Naruto 资源库<small>我的个人收藏站</small></span>
+      <img class="mark" src="icon.jpg" alt="Naruto">
+      <span>Naruto<small>我的个人收藏站</small></span>
     </div>
     <button class="icon-btn burger" id="burger" aria-label="菜单">☰</button>
     <nav class="menu" id="menu">
@@ -185,7 +185,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 20px 40p
       </div>
     </nav>
     <label class="search">🔍<input id="searchInput" type="search" placeholder="搜索名称 / 标签 / 备注…"></label>
-    <button class="btn-primary" onclick="openForm()">＋ 添加资源</button>
+    <button class="btn-primary" onclick="openForm()">添加资源</button>
     <button class="icon-btn" id="themeBtn" title="切换深浅主题" aria-label="切换主题">🌙</button>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
   </div>
@@ -202,7 +202,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 20px 40p
         <span><b id="statFav">0</b>我的收藏</span>
         <span><b id="statCat">0</b>个分类</span>
       </div>
-      <button class="random-btn" onclick="randomPick()">🎲 随机抽一部</button>
+      <button class="random-btn" onclick="randomPick()">🎲 来一发！！！</button>
     </div>
     <div class="recent" id="recentCard" title="查看最近添加"></div>
   </section>
@@ -244,7 +244,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 20px 40p
   <p class="result-count" id="resultCount"></p>
   <section class="grid" id="grid"></section>
 </main>
-<footer>Naruto 资源库 · 数据保存在浏览器 localStorage，记得用「数据备份」导出 JSON 哦</footer>
+<footer>Naruto · 数据保存在浏览器 localStorage，记得用「数据备份」导出 JSON 哦</footer>
 
 <!-- 添加 / 编辑弹窗 -->
 <div class="mask" id="formMask"><div class="modal">
