@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>🐳 我的资源存放器</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐳</text></svg>">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<title>ACG</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23e0f2fe'/><path d='M18 52c0-24 14-38 32-38s32 14 32 38c0 14-3 24-8 30l-7-12H33l-7 12c-5-6-8-16-8-30z' fill='%237cc7f5'/><ellipse cx='50' cy='56' rx='24' ry='26' fill='%23fff1e6'/><path d='M26 52c-1-20 10-32 24-32s25 12 24 32c-6-10-11-14-16-18-2 5-5 8-8 10-3-2-6-5-8-10-5 4-10 8-16 18z' fill='%239fd8fb'/><ellipse cx='40' cy='60' rx='3.5' ry='5' fill='%232563eb'/><ellipse cx='60' cy='60' rx='3.5' ry='5' fill='%232563eb'/><circle cx='41' cy='58' r='1.2' fill='white'/><circle cx='61' cy='58' r='1.2' fill='white'/><ellipse cx='33' cy='68' rx='4' ry='2.5' fill='%23fbcfe8'/><ellipse cx='67' cy='68' rx='4' ry='2.5' fill='%23fbcfe8'/><path d='M46 71q4 3 8 0' stroke='%23e879a6' fill='none' stroke-width='2' stroke-linecap='round'/></svg>">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch(e){}</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--blue:#0284c7;--sky:#0ea5e9;--sky2:#38bdf8;--soft:#e0f2fe;--soft2:#f0f9ff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--card:rgba(255,255,255,.92);--input:#fff;--bg:linear-gradient(180deg,#bae6fd 0,#e0f2fe 220px,#f8fafc 520px);--shadow:0 4px 24px rgba(2,132,199,.10);--pink:#ec4899}
@@ -15,7 +15,7 @@ button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(-
 button:hover{border-color:var(--sky2);color:var(--blue);transform:translateY(-1px)}
 .primary{background:linear-gradient(135deg,var(--sky2),var(--blue));border-color:transparent;color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(14,165,233,.35)}
 .primary:hover{color:#fff;filter:brightness(1.07)}
-/* 顶部导航：借鉴鲲 Galgame 论坛的半透明吸顶栏 */
+/* 顶部导航 */
 .topbar{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--card) 82%,transparent);border-bottom:1px solid var(--line)}
 .top-in{max-width:1220px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:18px}
 .logo{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:800;letter-spacing:1px;white-space:nowrap;background:none;border:0;padding:4px}
@@ -60,7 +60,7 @@ main{display:grid;gap:16px;min-width:0;animation:fadeUp .5s ease both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .hero{border-radius:18px;padding:26px 28px;color:#fff;background:linear-gradient(115deg,#0ea5e9,#0369a1 60%,#4f46e5);box-shadow:var(--shadow);position:relative;overflow:hidden}
-.hero::after{content:"🐳";position:absolute;right:18px;bottom:-16px;font-size:104px;opacity:.28;transform:rotate(-8deg)}
+.hero::after{content:"✿";position:absolute;right:18px;bottom:-16px;font-size:104px;opacity:.28;transform:rotate(-8deg)}
 .hero h2{font-size:clamp(24px,4vw,33px);letter-spacing:1px;position:relative;z-index:1}
 .hero h2 span{color:#bae6fd}
 .hero p{margin-top:7px;color:#e0f2fe;font-size:14px;position:relative;z-index:1}
@@ -69,7 +69,7 @@ main{display:grid;gap:16px;min-width:0;animation:fadeUp .5s ease both}
 .stat b{display:block;font-size:25px;color:var(--blue)}
 .stat:nth-child(2) b{color:var(--pink)}.stat:nth-child(3) b{color:#6366f1}.stat:nth-child(4) b{color:#10b981}
 .stat span{font-size:13px;color:var(--muted)}
-.panel{padding:20px}.panel h3{font-size:17px;margin-bottom:14px}.panel h3::before{content:"🐳 ";font-size:15px}
+.panel{padding:20px}.panel h3{font-size:17px;margin-bottom:14px}.panel h3::before{content:"✿ ";font-size:15px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
 input,textarea{width:100%;padding:11px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--input);color:var(--ink);outline:none;font:inherit;font-size:14px}
@@ -107,11 +107,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.9}
 footer a{color:var(--blue);text-decoration:none}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:static}.top-nav{display:none}.top-search{flex:1}}
 @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.hero::after{font-size:72px}.logo span{display:none}.card{padding:15px}}
-</style>
+/* ACG 浅色主题：白色背景为主，深色切换保留 */ :root{--bg:#ffffff;--card:#ffffff;--line:#e6eef5;--soft:#e0f2fe;--soft2:#f8fcff} body{background:#ffffff} html[data-theme=dark]{--bg:#0a1f33;--card:#102a43;--line:#1e3a52} html[data-theme=dark] body{background:#0a1f33} .topbar{background:rgba(255,255,255,.9)} html[data-theme=dark] .topbar{background:rgba(10,31,51,.9)} .hero{background:#ffffff;color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 28px rgba(56,189,248,.12)} html[data-theme=dark] .hero{background:linear-gradient(120deg,#075985,#0284c7 55%,#38bdf8);color:#fff} .hero p{color:var(--muted)} html[data-theme=dark] .hero p{color:#dbeafe} .profile .cover{background:linear-gradient(120deg,#e0f2fe,#f0f9ff)} html[data-theme=dark] .profile .cover{background:linear-gradient(120deg,#38bdf8,#0369a1)} .logo .girl{width:38px;height:38px;border-radius:50%;flex:none;box-shadow:0 2px 8px rgba(56,189,248,.35)} .avatar .girl{width:68px;height:68px;border-radius:50%} .big-girl{width:120px;height:120px;flex:none} .big-girl .girl{width:100%;height:100%;border-radius:50%;box-shadow:0 10px 30px rgba(56,189,248,.35)} .wave{display:none} .hero h2 span{color:var(--blue)} html[data-theme=dark] .hero h2 span{color:#bae6fd} .hero::after{color:#bae6fd;opacity:.45} .profile .cover::after{content:"✿ ✿ ✿";color:#7cc7f5} .profile .avatar{background:#ffffff} .logo{border:0;background:none} </style>
 </head>
 <body>
 <header class="topbar"><div class="top-in">
-<button class="logo" onclick="setView('all')"><span class="whale">🐳</span><span>我的资源<em>存放器</em></span></button>
+<button class="logo" onclick="setView('all')"><svg class="girl" viewBox="0 0 100 100" role="img" aria-label="浅蓝短发少女头像"><circle cx="50" cy="50" r="48" fill="#e0f2fe"/><path d="M18 52c0-24 14-38 32-38s32 14 32 38c0 14-3 24-8 30l-7-12H33l-7 12c-5-6-8-16-8-30z" fill="#7cc7f5"/><ellipse cx="50" cy="56" rx="24" ry="26" fill="#fff1e6"/><path d="M26 52c-1-20 10-32 24-32s25 12 24 32c-6-10-11-14-16-18-2 5-5 8-8 10-3-2-6-5-8-10-5 4-10 8-16 18z" fill="#9fd8fb"/><ellipse cx="40" cy="60" rx="3.5" ry="5" fill="#2563eb"/><ellipse cx="60" cy="60" rx="3.5" ry="5" fill="#2563eb"/><circle cx="41" cy="58" r="1.2" fill="#fff"/><circle cx="61" cy="58" r="1.2" fill="#fff"/><ellipse cx="33" cy="68" rx="4" ry="2.5" fill="#fbcfe8"/><ellipse cx="67" cy="68" rx="4" ry="2.5" fill="#fbcfe8"/><path d="M46 71q4 3 8 0" stroke="#e879a6" fill="none" stroke-width="2" stroke-linecap="round"/></svg><span>ACG</span></button>
 <nav class="top-nav">
 <button id="topAll" onclick="setView('all')">🏠 全部资源</button>
 <button id="topPin" onclick="setView('pinned')">📌 置顶</button>
@@ -124,8 +124,8 @@ footer a{color:var(--blue);text-decoration:none}
 <div class="layout">
 <aside class="sidebar">
 <section class="side-card profile">
-<div class="cover"></div><div class="avatar">🐳</div>
-<h1>我的资源<em>存放器</em></h1><p>收藏 · 分类 · 随手可取</p>
+<div class="cover"></div><div class="avatar"><svg class="girl" viewBox="0 0 100 100" role="img" aria-label="浅蓝短发少女头像"><circle cx="50" cy="50" r="48" fill="#e0f2fe"/><path d="M18 52c0-24 14-38 32-38s32 14 32 38c0 14-3 24-8 30l-7-12H33l-7 12c-5-6-8-16-8-30z" fill="#7cc7f5"/><ellipse cx="50" cy="56" rx="24" ry="26" fill="#fff1e6"/><path d="M26 52c-1-20 10-32 24-32s25 12 24 32c-6-10-11-14-16-18-2 5-5 8-8 10-3-2-6-5-8-10-5 4-10 8-16 18z" fill="#9fd8fb"/><ellipse cx="40" cy="60" rx="3.5" ry="5" fill="#2563eb"/><ellipse cx="60" cy="60" rx="3.5" ry="5" fill="#2563eb"/><circle cx="41" cy="58" r="1.2" fill="#fff"/><circle cx="61" cy="58" r="1.2" fill="#fff"/><ellipse cx="33" cy="68" rx="4" ry="2.5" fill="#fbcfe8"/><ellipse cx="67" cy="68" rx="4" ry="2.5" fill="#fbcfe8"/><path d="M46 71q4 3 8 0" stroke="#e879a6" fill="none" stroke-width="2" stroke-linecap="round"/></svg></div>
+<h1>ACG</h1><p>收藏 · 分类 · 随手可取</p>
 <div class="mini-stats"><div><b id="mTotal">0</b><span>资源</span></div><div><b id="mPin">0</b><span>置顶</span></div><div><b id="mCat">0</b><span>分类</span></div></div>
 </section>
 <section class="side-card"><h3>导 航</h3><nav id="sideNav"></nav></section>
@@ -135,7 +135,7 @@ footer a{color:var(--blue);text-decoration:none}
 <button class="nav-item" onclick="document.getElementById('importFile').click()">⬆️ 导入备份</button>
 <button class="nav-item themeBtn wide" onclick="toggleTheme()">🌙 深色模式</button>
 </section>
-<div class="side-foot">数据保存在本机浏览器<br>界面灵感来自 <a href="https://www.kungal.com" target="_blank" rel="noopener">鲲 Galgame 论坛</a> 🐳</div>
+<div class="side-foot">数据保存在本机浏览器<br>欢迎来到 ACG ✿</div>
 </aside>
 <main>
 <section class="hero"><h2 id="pageTitle">全部<span>资源</span></h2><p id="pageSub">把喜欢的链接、账号说明和备注都收在这里</p></section>
@@ -161,7 +161,7 @@ footer a{color:var(--blue);text-decoration:none}
 <button id="tabCat" style="display:none"></button>
 </div>
 <section class="list" id="list"></section>
-<footer>🐳 我的资源存放器 · 记得定期在左侧「备份」里导出哦<br>设计借鉴 <a href="https://github.com/KunMoe/kun-galgame-forum" target="_blank" rel="noopener">KunMoe/kun-galgame-forum</a></footer>
+<footer>✿ ACG · 记得定期在左侧「备份」里导出哦<br>ACG</footer>
 </main>
 </div>
 <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(event)">
@@ -201,7 +201,7 @@ $('sTotal').textContent=$('mTotal').textContent=items.length;
 $('sPin').textContent=$('mPin').textContent=items.filter(i=>i.pinned).length;
 $('sCat').textContent=$('mCat').textContent=cats().length;
 $('sToday').textContent=items.filter(i=>new Date(i.createdAt).toDateString()===today).length;
-const titles={all:['全部<span>资源</span>','把喜欢的链接、账号说明和备注都收在这里 🐳'],pinned:['📌 置顶<span>资源</span>','最重要的资源，永远排在最前面']};
+const titles={all:['全部<span>资源</span>','把喜欢的链接、账号说明和备注都收在这里 ✿'],pinned:['📌 置顶<span>资源</span>','最重要的资源，永远排在最前面']};
 const t=view.startsWith('cat:')?[esc(view.slice(4))+' <span>分类</span>','只看这个标签下的资源']:titles[view];
 $('pageTitle').innerHTML=t[0];$('pageSub').textContent=t[1];
 const q=$('search').value.trim().toLowerCase();
@@ -210,7 +210,7 @@ if(q)list=list.filter(i=>[i.title,i.category,i.url,i.desc].join(' ').toLowerCase
 list=[...list].sort((a,b)=>(b.pinned-a.pinned)||(b.createdAt-a.createdAt));
 $('list').innerHTML=list.length?list.map(i=>`
 <article class="card ${i.pinned?'pinned':''}">
-<div class="ava" style="background:linear-gradient(135deg,hsl(${hue(i.title)},85%,62%),hsl(${(hue(i.title)+50)%360},85%,48%))">${esc(String(i.title).trim()[0]||'🐳')}</div>
+<div class="ava" style="background:linear-gradient(135deg,hsl(${hue(i.title)},85%,62%),hsl(${(hue(i.title)+50)%360},85%,48%))">${esc(String(i.title).trim()[0]||'✿')}</div>
 <div class="body">
 <h4>${i.pinned?'📌 ':''}${esc(i.title)}<button class="badge" data-cat="${esc(i.category||'未分类')}" onclick="setView('cat:'+this.dataset.cat)"># ${esc(i.category||'未分类')}</button>${i.pinned?'<span class="badge pinbadge">置顶</span>':''}</h4>
 ${i.desc?`<p class="desc">${esc(i.desc)}</p>`:''}
@@ -218,7 +218,7 @@ ${i.url?`<a class="link" href="${esc(i.url)}" target="_blank" rel="noopener">�
 <div class="meta"><span>🕐 添加于 ${new Date(i.createdAt).toLocaleString('zh-CN')}</span><span>🏷️ ${esc(i.category||'未分类')}</span></div>
 <div class="actions">${i.url?`<button onclick="copyText('${i.id}')">📋 复制链接</button>`:''}<button onclick="togglePin('${i.id}')">${i.pinned?'取消置顶':'📌 置顶'}</button><button onclick="editItem('${i.id}')">✏️ 编辑</button><button onclick="delItem('${i.id}')">🗑️ 删除</button></div>
 </div></article>`).join('')
-:'<div class="empty">🐳 这里还没有资源<br>点右上角「＋ 发布资源」收下第一条吧</div>';
+:'<div class="empty">✿ 这里还没有资源<br>点右上角「＋ 发布资源」收下第一条吧</div>';
 }
 function saveItem(){
 const title=$('title').value.trim();if(!title){toast('请先填写标题');$('title').focus();return}
