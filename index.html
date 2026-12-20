@@ -3,58 +3,147 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>我的资源存放器</title>
+<title>✨ 我的资源存放器</title>
 <style>
-*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;background:#f6f7fb;color:#222;margin:0;padding:24px}main{max-width:860px;margin:auto}h1{text-align:center}.card{background:#fff;border-radius:14px;padding:20px;margin:18px 0;box-shadow:0 2px 12px #0001}label{display:block;margin:12px 0 6px;font-weight:600}input,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:8px;font:inherit}button{border:0;border-radius:8px;padding:10px 18px;cursor:pointer;font:inherit}.add{background:#2563eb;color:#fff;width:100%;margin-top:16px}.del{background:#fee2e2;color:#b91c1c}.item{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #eee;padding:16px 0}.item:last-child{border:0}.item a{font-size:18px;font-weight:700;color:#2563eb;word-break:break-all}.note{color:#555;white-space:pre-wrap;margin:6px 0}.tag{display:inline-block;background:#e0e7ff;color:#3730a3;border-radius:999px;padding:2px 10px;font-size:13px}.empty{text-align:center;color:#777;padding:24px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#eef2ff;min-height:100vh;background:#070b1e url('https://images.unsplash.com/photo-1462331940025-496dfbfc7564?q=80&w=1920&auto=format&fit=crop') center/cover fixed no-repeat}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(160deg,rgba(10,10,45,.82),rgba(38,16,84,.72) 45%,rgba(2,24,54,.88));z-index:0}
+#stars{position:fixed;inset:0;z-index:1;pointer-events:none}
+main{position:relative;z-index:2;max-width:1080px;margin:0 auto;padding:28px 18px 60px;animation:fadeUp .7s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+h1{text-align:center;font-size:clamp(28px,6vw,44px);letter-spacing:2px;background:linear-gradient(90deg,#a5b4fc,#f0abfc,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:#c7d2fe;margin:8px 0 22px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat,.panel,.card{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:18px;box-shadow:0 12px 36px rgba(0,0,0,.38);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.stat{padding:16px;text-align:center;transition:.25s}.stat:hover{transform:translateY(-3px);background:rgba(255,255,255,.14)}
+.stat b{display:block;font-size:28px;color:#fff}.stat span{font-size:13px;color:#c7d2fe}
+.panel{padding:20px;margin-bottom:16px}.panel h2{font-size:18px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:13px;color:#c7d2fe;margin-bottom:6px}
+input,textarea{width:100%;padding:11px 13px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(10,14,40,.55);color:#fff;font-size:15px;outline:none;transition:.2s}
+input:focus,textarea:focus{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.35)}
+.full{grid-column:1/-1}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button{cursor:pointer;border-radius:999px;padding:10px 18px;font-size:14px;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);transition:.22s}
+button:hover{transform:translateY(-2px);background:rgba(255,255,255,.24);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+button:active{transform:scale(.97)}
+.primary{background:linear-gradient(90deg,#6366f1,#a855f7,#ec4899);border:0;font-weight:700}
+.danger:hover{background:rgba(239,68,68,.75)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{padding:7px 14px;font-size:13px}.chip.on{background:linear-gradient(90deg,#6366f1,#a855f7);border-color:transparent;font-weight:700}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:16px}
+.card{padding:18px;animation:pop .5s ease both;transition:transform .25s,box-shadow .25s,background .25s;position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.14) 50%,transparent 70%);transform:translateX(-120%);transition:.7s;pointer-events:none}
+.card:hover{transform:translateY(-6px);background:rgba(255,255,255,.15);box-shadow:0 22px 44px rgba(0,0,0,.5)}
+.card:hover::after{transform:translateX(120%)}
+.card.pinned{border-color:rgba(250,204,21,.65)}
+.card h3{font-size:18px;margin:8px 0;word-break:break-word;padding-right:34px}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;background:rgba(103,232,249,.18);color:#a5f3fc;border:1px solid rgba(103,232,249,.4)}
+.pinmark{position:absolute;top:14px;right:16px;font-size:18px}
+.note{color:#dbeafe;font-size:14px;line-height:1.6;margin:8px 0;word-break:break-word;white-space:pre-wrap}
+.link{color:#93c5fd;font-size:13px;word-break:break-all;text-decoration:none}.link:hover{text-decoration:underline}
+.date{color:#94a3b8;font-size:12px;margin-top:10px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.actions button{padding:7px 13px;font-size:13px}
+.empty{grid-column:1/-1;text-align:center;padding:44px 16px;color:#c7d2fe;background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.3);border-radius:18px}
+@media(max-width:640px){main{padding:20px 12px 44px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}#list{grid-template-columns:1fr}.btns button{flex:1}}
 </style>
 </head>
 <body>
+<canvas id="stars"></canvas>
 <main>
-<h1>我的资源存放器</h1>
-<section class="card">
-<h2>添加资源</h2>
-<label for="title">标题</label><input id="title" placeholder="请输入标题">
-<label for="link">链接</label><input id="link" placeholder="https://example.com">
-<label for="note">备注</label><textarea id="note" rows="3" placeholder="请输入备注"></textarea>
-<label for="tag">标签</label><input id="tag" placeholder="例如：学习">
-<button class="add" id="addBtn">添加</button>
+<h1>✨ 我的资源存放器</h1>
+<p class="sub">星空之下，收藏每一份珍贵资源 🌌</p>
+<section class="stats">
+<div class="stat"><b id="stTotal">0</b><span>全部资源</span></div>
+<div class="stat"><b id="stPin">0</b><span>📌 已置顶</span></div>
+<div class="stat"><b id="stCat">0</b><span>分类数量</span></div>
+<div class="stat"><b id="stShown">0</b><span>当前显示</span></div>
 </section>
-<section class="card">
-<label for="search">搜索</label><input id="search" placeholder="搜索标题、链接、备注或标签">
+<section class="panel">
+<h2 id="formTitle">➕ 添加资源</h2>
+<div class="grid">
+<div><label for="title">标题 *</label><input id="title" placeholder="请输入标题"></div>
+<div><label for="tag">分类 / 标签</label><input id="tag" placeholder="例如：学习、动漫、工具" list="tagList"><datalist id="tagList"></datalist></div>
+<div class="full"><label for="link">链接 *</label><input id="link" placeholder="https://example.com"></div>
+<div class="full"><label for="note">备注</label><textarea id="note" rows="3" placeholder="请输入备注"></textarea></div>
+</div>
+<div class="btns">
+<button class="primary" id="saveBtn">添加资源</button>
+<button id="cancelBtn" style="display:none">取消编辑</button>
+<button id="exportBtn">⬇️ 导出备份</button>
+<button id="importBtn">⬆️ 导入备份</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+</section>
+<section class="panel">
+<input id="search" placeholder="🔍 搜索标题、链接、备注或分类…">
+<div class="chips" id="chips"></div>
 <div id="list"></div>
 </section>
 </main>
 <script>
 const KEY='myResources';
-let items=[];
-try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){items=[]}
+let items=[];try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){items=[]}
+if(!Array.isArray(items))items=[];
+let filter='全部',editingId=null;
 const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){localStorage.setItem(KEY,JSON.stringify(items))}
+function cats(){return [...new Set(items.map(x=>(x.tag||'未分类').trim()||'未分类'))]}
 function render(){
-const q=$('search').value.trim().toLowerCase();
-const list=$('list');list.innerHTML='';
-const shown=items.filter(x=>[x.title,x.link,x.note,x.tag].join(' ').toLowerCase().includes(q));
-if(!shown.length){list.innerHTML='<div class="empty">暂无资源</div>';return}
-shown.forEach(x=>{
-const div=document.createElement('div');div.className='item';
-const left=document.createElement('div');
-const a=document.createElement('a');a.textContent=x.title;a.href=x.link;a.target='_blank';a.rel='noopener noreferrer';left.appendChild(a);
-if(x.note){const p=document.createElement('p');p.className='note';p.textContent=x.note;left.appendChild(p)}
-if(x.tag){const s=document.createElement('span');s.className='tag';s.textContent=x.tag;left.appendChild(s)}
-const btn=document.createElement('button');btn.className='del';btn.textContent='删除';
-btn.onclick=()=>{if(confirm('确定删除这条资源吗？')){items=items.filter(i=>i.id!==x.id);save();render()}};
-div.append(left,btn);list.appendChild(div);
-});
+ const q=$('search').value.trim().toLowerCase(),cs=cats();
+ if(filter!=='全部'&&!cs.includes(filter))filter='全部';
+ $('chips').innerHTML=['全部',...cs].map(c=>'<button class="chip'+(c===filter?' on':'')+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>').join('');
+ document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filter=b.dataset.cat;render()});
+ $('tagList').innerHTML=cs.map(c=>'<option value="'+esc(c)+'">').join('');
+ let shown=items.filter(x=>(filter==='全部'||((x.tag||'未分类').trim()||'未分类')===filter)&&[x.title,x.link,x.note,x.tag].join(' ').toLowerCase().includes(q));
+ shown.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.id||0)-(a.id||0));
+ $('stTotal').textContent=items.length;$('stPin').textContent=items.filter(x=>x.pinned).length;
+ $('stCat').textContent=cs.length;$('stShown').textContent=shown.length;
+ $('list').innerHTML=shown.length?shown.map((x,i)=>'<article class="card'+(x.pinned?' pinned':'')+'" style="animation-delay:'+(i*60)+'ms">'
+  +(x.pinned?'<span class="pinmark">📌</span>':'')
+  +'<span class="tag">'+esc((x.tag||'未分类').trim()||'未分类')+'</span><h3>'+esc(x.title)+'</h3>'
+  +(x.note?'<p class="note">'+esc(x.note)+'</p>':'')
+  +'<a class="link" href="'+esc(x.link)+'" target="_blank" rel="noopener noreferrer">'+esc(x.link)+'</a>'
+  +(x.createdAt?'<div class="date">🕒 '+esc(new Date(x.createdAt).toLocaleString('zh-CN'))+'</div>':'')
+  +'<div class="actions"><button data-act="open" data-id="'+x.id+'">打开</button>'
+  +'<button data-act="copy" data-id="'+x.id+'">复制链接</button>'
+  +'<button data-act="pin" data-id="'+x.id+'">'+(x.pinned?'取消置顶':'📌 置顶')+'</button>'
+  +'<button data-act="edit" data-id="'+x.id+'">✏️ 编辑</button>'
+  +'<button class="danger" data-act="del" data-id="'+x.id+'">删除</button></div></article>').join('')
+  :'<div class="empty">🌠 暂无资源，添加你的第一条收藏吧！</div>';
+ document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act,Number(b.dataset.id)));
 }
-$('addBtn').onclick=()=>{
-const title=$('title').value.trim();let link=$('link').value.trim();
-if(!title||!link){alert('请填写标题和链接');return}
-if(!/^https?:\/\//i.test(link))link='https://'+link;
-items.unshift({id:Date.now(),title,link,note:$('note').value.trim(),tag:$('tag').value.trim()});
-save();['title','link','note','tag'].forEach(id=>$(id).value='');render();
-};
-$('search').addEventListener('input',render);
+function act(a,id){const x=items.find(v=>v.id===id);if(!x)return;
+ if(a==='open')window.open(x.link,'_blank','noopener');
+ if(a==='copy'&&navigator.clipboard)navigator.clipboard.writeText(x.link).then(()=>alert('链接已复制 ✅'));
+ if(a==='pin'){x.pinned=!x.pinned;save();render()}
+ if(a==='del'&&confirm('确定删除「'+x.title+'」吗？')){items=items.filter(v=>v.id!==id);save();render()}
+ if(a==='edit'){editingId=id;$('title').value=x.title||'';$('link').value=x.link||'';$('note').value=x.note||'';$('tag').value=x.tag||'';$('formTitle').textContent='✏️ 编辑资源';$('saveBtn').textContent='保存修改';$('cancelBtn').style.display='';window.scrollTo({top:0,behavior:'smooth'})}
+}
+function resetForm(){editingId=null;['title','link','note','tag'].forEach(i=>$(i).value='');$('formTitle').textContent='➕ 添加资源';$('saveBtn').textContent='添加资源';$('cancelBtn').style.display='none'}
+$('cancelBtn').onclick=resetForm;
+$('saveBtn').onclick=()=>{const title=$('title').value.trim();let link=$('link').value.trim();
+ if(!title||!link){alert('请填写标题和链接');return}
+ if(!/^https?:\/\//i.test(link))link='https://'+link;
+ const data={title,link,note:$('note').value.trim(),tag:$('tag').value.trim()};
+ if(editingId)Object.assign(items.find(v=>v.id===editingId)||{},data);
+ else items.unshift({id:Date.now(),pinned:false,createdAt:Date.now(),...data});
+ save();resetForm();render()};
+$('search').oninput=render;
+$('exportBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(items,null,2)],{type:'application/json'}));a.download='resources-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const data=JSON.parse(r.result);if(!Array.isArray(data))throw 0;let added=0;
+  data.forEach(x=>{if(x&&x.title&&x.link&&!items.some(v=>v.title===x.title&&v.link===x.link)){items.push({id:x.id||Date.now()+added,title:String(x.title),link:String(x.link),note:String(x.note||''),tag:String(x.tag||''),pinned:!!x.pinned,createdAt:x.createdAt||Date.now()});added++}});
+  save();render();alert('导入完成，新增 '+added+' 条资源 ✅');}catch(_){alert('导入失败：不是有效的备份 JSON')}};
+ r.readAsText(f);e.target.value=''};
 render();
+const cv=$('stars'),ctx=cv.getContext('2d');let W,H,stars=[];
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;stars=Array.from({length:Math.min(220,W/5)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.3,p:Math.random()*6.28,s:.008+Math.random()*.02,d:Math.random()*.15+.02}))}
+resize();addEventListener('resize',resize);
+(function draw(){ctx.clearRect(0,0,W,H);stars.forEach(s=>{s.p+=s.s;s.y+=s.d;if(s.y>H){s.y=0;s.x=Math.random()*W}ctx.globalAlpha=.35+Math.abs(Math.sin(s.p))*.65;ctx.fillStyle='#fff';ctx.shadowBlur=8;ctx.shadowColor='#a5b4fc';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);ctx.fill()});ctx.globalAlpha=1;requestAnimationFrame(draw)})();
 </script>
 </body>
 </html>
