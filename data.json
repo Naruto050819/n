@@ -1,1 +1,131 @@
-{"resources":[{"id":"ex1","name":"塞尔达传说：王国之泪","category":"游戏","tags":["开放世界","冒险"],"platform":"Switch","language":"日语","localized":"已汉化","version":"v1.2.0","cover":"https://picsum.photos/seed/zelda/640/400","url":"https://example.com/zelda","code":"","rating":5,"note":"海拉鲁天空与地底的双重探索，究极手建造玩法自由度极高。","createdAt":"2026-12-18","source":"任天堂","favorite":true},{"id":"ex2","name":"艾尔登法环","category":"游戏","tags":["动作","RPG"],"platform":"PS5","language":"中文","localized":"无需汉化","version":"v1.10","cover":"https://picsum.photos/seed/elden/640/400","url":"https://example.com/elden","code":"","rating":5,"note":"交界地的碎片战争，黄金树下的开放世界魂系巅峰。","createdAt":"2026-12-17","source":"Steam","favorite":true},{"id":"ex3","name":"原神","category":"游戏","tags":["开放世界","二次元"],"platform":"PC","language":"中文","localized":"无需汉化","version":"5.0","cover":"https://picsum.photos/seed/genshin/640/400","url":"https://example.com/genshin","code":"ys50","rating":4,"note":"提瓦特大陆的七国之旅，元素反应与角色养成。","createdAt":"2026-12-15","source":"米哈游","favorite":false},{"id":"ex4","name":"进击的巨人 最终季","category":"动漫","tags":["热血","剧情"],"platform":"Web","language":"日语","localized":"已汉化","version":"全集","cover":"https://picsum.photos/seed/titan/640/400","url":"https://example.com/titan","code":"jjdr","rating":5,"note":"墙外世界的真相与自由的代价，完结篇口碑封神。","createdAt":"2026-12-12","source":"B站","favorite":true},{"id":"ex5","name":"葬送的芙莉莲","category":"动漫","tags":["治愈","奇幻"],"platform":"Web","language":"日语","localized":"已汉化","version":"全28集","cover":"https://picsum.photos/seed/frieren/640/400","url":"https://example.com/frieren","code":"fr28","rating":5,"note":"勇者一行人之后，精灵魔法使重新认识人心的旅程。","createdAt":"2026-12-08","source":"B站","favorite":false},{"id":"ex6","name":"沙丘2","category":"电影","tags":["科幻","史诗"],"platform":"Web","language":"英语","localized":"已汉化","version":"4K","cover":"https://picsum.photos/seed/dune/640/400","url":"https://example.com/dune2","code":"","rating":4,"note":"视效拉满的科幻史诗，沙虫骑乘场面震撼。","createdAt":"2026-12-05","source":"影院","favorite":false},{"id":"ex7","name":"诡秘之主","category":"小说","tags":["玄幻","克苏鲁"],"platform":"Android","language":"中文","localized":"无需汉化","version":"完结","cover":"https://picsum.photos/seed/guimi/640/400","url":"https://example.com/guimi","code":"gm01","rating":5,"note":"塔罗会与非凡途径，蒸汽朋克加克苏鲁的长篇神作。","createdAt":"2026-12-02","source":"起点","favorite":true},{"id":"ex8","name":"怪物猎人：荒野","category":"游戏","tags":["动作","联机"],"platform":"PC","language":"中文","localized":"无需汉化","version":"v1.0","cover":"https://picsum.photos/seed/mh/640/400","url":"https://example.com/mhwilds","code":"","rating":4,"note":"刷素材做装备，四人联机狩猎大型怪物。","createdAt":"2026-11-28","source":"Steam","favorite":false}],"updatedAt":0}
+{
+  "resources": [
+    {
+      "id": "ex1",
+      "name": "塞尔达传说：王国之泪",
+      "category": "游戏",
+      "tags": [
+        "开放世界",
+        "冒险"
+      ],
+      "platform": "Switch",
+      "language": "日语",
+      "localized": "已汉化",
+      "version": "v1.2.0",
+      "cover": "https://picsum.photos/seed/zelda/640/400",
+      "url": "https://example.com/zelda",
+      "code": "",
+      "rating": 5,
+      "note": "海拉鲁天空与地底的双重探索，究极手建造玩法自由度极高。",
+      "createdAt": "2026-12-18",
+      "source": "任天堂",
+      "favorite": true
+    },
+    {
+      "id": "ex2",
+      "name": "艾尔登法环",
+      "category": "游戏",
+      "tags": [
+        "动作",
+        "RPG"
+      ],
+      "platform": "PS5",
+      "language": "中文",
+      "localized": "无需汉化",
+      "version": "v1.10",
+      "cover": "https://picsum.photos/seed/elden/640/400",
+      "url": "https://example.com/elden",
+      "code": "",
+      "rating": 5,
+      "note": "交界地的碎片战争，黄金树下的开放世界魂系巅峰。",
+      "createdAt": "2026-12-17",
+      "source": "Steam",
+      "favorite": true
+    },
+    {
+      "id": "ex3",
+      "name": "原神",
+      "category": "游戏",
+      "tags": [
+        "开放世界",
+        "二次元"
+      ],
+      "platform": "PC",
+      "language": "中文",
+      "localized": "无需汉化",
+      "version": "5.0",
+      "cover": "https://picsum.photos/seed/genshin/640/400",
+      "url": "https://example.com/genshin",
+      "code": "ys50",
+      "rating": 4,
+      "note": "提瓦特大陆的七国之旅，元素反应与角色养成。",
+      "createdAt": "2026-12-15",
+      "source": "米哈游",
+      "favorite": false
+    },
+    {
+      "id": "ex4",
+      "name": "进击的巨人 最终季",
+      "category": "动漫",
+      "tags": [
+        "热血",
+        "剧情"
+      ],
+      "platform": "Web",
+      "language": "日语",
+      "localized": "已汉化",
+      "version": "全集",
+      "cover": "https://picsum.photos/seed/titan/640/400",
+      "url": "https://example.com/titan",
+      "code": "jjdr",
+      "rating": 5,
+      "note": "墙外世界的真相与自由的代价，完结篇口碑封神。",
+      "createdAt": "2026-12-12",
+      "source": "B站",
+      "favorite": true
+    },
+    {
+      "id": "ex6",
+      "name": "沙丘2",
+      "category": "电影",
+      "tags": [
+        "科幻",
+        "史诗"
+      ],
+      "platform": "Web",
+      "language": "英语",
+      "localized": "已汉化",
+      "version": "4K",
+      "cover": "https://picsum.photos/seed/dune/640/400",
+      "url": "https://example.com/dune2",
+      "code": "",
+      "rating": 4,
+      "note": "视效拉满的科幻史诗，沙虫骑乘场面震撼。",
+      "createdAt": "2026-12-05",
+      "source": "影院",
+      "favorite": false
+    },
+    {
+      "id": "ex8",
+      "name": "怪物猎人：荒野",
+      "category": "游戏",
+      "tags": [
+        "动作",
+        "联机"
+      ],
+      "platform": "PC",
+      "language": "中文",
+      "localized": "无需汉化",
+      "version": "v1.0",
+      "cover": "https://picsum.photos/seed/mh/640/400",
+      "url": "https://example.com/mhwilds",
+      "code": "",
+      "rating": 4,
+      "note": "刷素材做装备，四人联机狩猎大型怪物。",
+      "createdAt": "2026-11-28",
+      "source": "Steam",
+      "favorite": false
+    }
+  ],
+  "updatedAt": 1797781583617
+}
