@@ -3,241 +3,163 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>主页 - Naruto Galgame 论坛 🐳 开源 Galgame 网站</title>
-<meta name="description" content="Naruto Galgame 论坛：话题、Galgame、收藏夹、全站动态与资源分享">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐳</text></svg>">
+<title>Naruto ACG 资源站</title>
+<meta name="description" content="Naruto 的 ACG 资源站：动画、漫画、游戏、音乐与小说资源整理">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍥</text></svg>">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch(e){}</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--blue:#0091ea;--blue2:#00b0f0;--sky:#e6f5fd;--sky2:#d5eefb;--ink:#2b2b2b;--muted:#6b7280;--faint:#9ca3af;--line:#e5edf3;--card:#fff;--bg:#fff;--soft:#f7fbfe;--chip:#eef7fd;--shadow:0 2px 14px rgba(0,120,190,.08)}
-html[data-theme=dark]{--blue:#38bdf8;--blue2:#0ea5e9;--sky:#0c2a3d;--sky2:#12384f;--ink:#e8f2f8;--muted:#a8bccc;--faint:#7d94a6;--line:#1d3547;--card:#10202e;--bg:#0b1a26;--soft:#0e2233;--chip:#123043;--shadow:0 2px 14px rgba(0,0,0,.35)}
-html{scroll-behavior:smooth}body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.6}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 16px;transition:.15s}
+:root{--blue:#0091ea;--blue2:#00b0f0;--sky:#e6f5fd;--ink:#2b2b2b;--muted:#6b7280;--faint:#9ca3af;--line:#e7edf2;--soft:#f7fafc;--card:#fff;--bg:#fff;--shadow:0 6px 24px rgba(0,80,130,.08);--pink:#ff6b9d}
+html[data-theme=dark]{--blue:#38bdf8;--blue2:#0ea5e9;--sky:#0c2a3d;--ink:#e8f2f8;--muted:#a7b8c4;--faint:#7d93a5;--line:#243746;--soft:#13222f;--card:#162633;--bg:#0e1a24;--shadow:0 6px 24px rgba(0,0,0,.35)}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 14px}
 button:hover{border-color:var(--blue);color:var(--blue);background:var(--sky)}
 a{color:inherit;text-decoration:none}input,select,textarea{font:inherit;color:var(--ink)}
-.topbar{position:fixed;inset:0 0 auto 0;height:64px;z-index:80;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 22px;box-shadow:0 1px 8px rgba(0,140,210,.05)}
+.topbar{position:fixed;inset:0 0 auto 0;height:64px;z-index:80;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 22px}
 .burger{display:none;width:40px;height:40px;padding:0;font-size:19px}
 .logo{display:flex;align-items:center;gap:10px;white-space:nowrap;cursor:pointer}
-.logo .whale{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--blue2),var(--blue));display:grid;place-items:center;font-size:24px;box-shadow:var(--shadow)}
-.logo b{font-size:19px;letter-spacing:.3px}.logo b span{color:var(--blue)}
+.logo .mark{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--blue2),#7dd3fc);display:grid;place-items:center;font-size:21px}
+.logo b{font-size:19px}.logo b span{color:var(--blue)}
 .logo small{display:block;font-size:11px;color:var(--muted);line-height:1.2}
-.topnav{display:flex;gap:4px;margin-left:8px}
-.topnav button{border:0;background:none;border-radius:10px;padding:8px 12px;font-size:15px;color:var(--ink)}
-.topnav button:hover,.topnav button.on{color:var(--blue);background:var(--sky);font-weight:700}
-.search{margin-left:auto;display:flex;align-items:center;gap:7px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:0 14px;height:40px;width:min(300px,32vw)}
+.search{margin-left:auto;display:flex;align-items:center;gap:7px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:8px 16px;width:min(340px,38vw)}
 .search:focus-within{border-color:var(--blue);background:var(--card);box-shadow:0 0 0 3px var(--sky)}
 .search input{border:0;outline:0;background:none;width:100%;font-size:14px}
-.iconbtn{width:40px;height:40px;padding:0;font-size:17px;flex:none}
-.publish{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700;padding:9px 20px;flex:none}
-.publish:hover{background:var(--blue2);color:#fff}
-.me{display:flex;align-items:center;gap:9px;cursor:pointer;flex:none}.me .nm{font-size:14px;font-weight:600;line-height:1.25}.me .lv{font-size:11px;color:var(--blue)}
-.avatar{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(135deg,#38bdf8,#2563eb);border:2px solid var(--sky2)}
-.layout{max-width:1400px;margin:0 auto;padding:88px 22px 60px;display:grid;grid-template-columns:236px minmax(0,1fr) 300px;gap:24px;align-items:start}
-.sidebar{position:sticky;top:88px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 12px;box-shadow:var(--shadow)}
-.side-user{display:flex;gap:11px;align-items:center;padding:4px 8px 14px;border-bottom:1px solid var(--line)}
-.side-user b{display:block;font-size:15px}.side-user span{font-size:12px;color:var(--muted)}
-.side-h{font-size:12px;color:var(--faint);letter-spacing:.14em;margin:16px 10px 6px;font-weight:700}
-.side-btn{width:100%;display:flex;align-items:center;gap:11px;border:0;background:none;text-align:left;border-radius:12px;padding:10px 12px;font-size:15px}
-.side-btn .ic{width:22px;text-align:center}.side-btn .cnt{margin-left:auto;font-size:12px;color:var(--blue);background:var(--chip);border-radius:999px;padding:1px 8px}
-.side-btn:hover{background:var(--sky);color:var(--blue)}
-.side-btn.on{background:var(--sky);color:var(--blue);font-weight:800;box-shadow:inset 3px 0 0 var(--blue)}
-.tagcloud{display:flex;flex-wrap:wrap;gap:7px;padding:2px 8px}
-.tag{border:1px solid var(--sky2);background:var(--chip);color:var(--blue);border-radius:999px;padding:3px 11px;font-size:13px;cursor:pointer}
-.tag:hover,.tag.on{background:var(--blue);color:#fff;border-color:var(--blue)}
-.side-stats{margin-top:16px;padding:14px 8px 2px;border-top:1px solid var(--line);display:flex;justify-content:space-between;text-align:center;color:var(--muted);font-size:12px}
-.side-stats b{color:var(--ink);font-size:17px;display:block}
-.overlay{display:none}
-.hero{background:linear-gradient(120deg,var(--sky),var(--card) 65%);border:1px solid var(--sky2);border-radius:20px;padding:22px 26px;margin-bottom:18px;position:relative;overflow:hidden}
-.hero:after{content:"🐳";position:absolute;right:18px;bottom:-14px;font-size:84px;opacity:.16}
-.hero h1{font-size:26px}.hero h1 span{color:var(--blue)}.hero p{color:var(--muted);font-size:14px;margin-top:4px;max-width:85%}
-.tabs{display:flex;gap:2px;border-bottom:2px solid var(--line);overflow-x:auto;scrollbar-width:none}
-.tabs button{border:0;background:none;border-radius:0;padding:11px 15px;font-size:16px;white-space:nowrap;color:var(--muted);position:relative}
-.tabs button:hover{color:var(--blue);background:none}
-.tabs button.on{color:var(--blue);font-weight:800}
-.tabs button.on:after{content:"";position:absolute;left:12px;right:12px;bottom:-2px;height:3px;border-radius:3px;background:var(--blue)}
-.toolbar{display:flex;align-items:center;gap:8px;padding:14px 2px;flex-wrap:wrap}
-.toolbar .count{color:var(--muted);font-size:13px;margin-right:auto}
-.sort{font-size:13px;padding:5px 14px}.sort.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
-.feed{display:flex;flex-direction:column;gap:16px}
-.post{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:var(--shadow);transition:.15s}
-.post:hover{border-color:var(--sky2);transform:translateY(-1px)}
-.p-head{display:flex;align-items:center;gap:11px}
-.p-head .who b{font-size:15px}.p-head .who span{display:block;font-size:12px;color:var(--faint);line-height:1.35}
-.badge{font-size:11px;color:#fff;background:linear-gradient(90deg,var(--blue2),var(--blue));border-radius:6px;padding:1px 7px;margin-left:7px;vertical-align:2px}
-.p-cat{margin-left:auto}
-.p-title{font-size:20px;line-height:1.45;margin:13px 0 6px;cursor:pointer}
-.p-title:hover{color:var(--blue)}
-.p-body{color:var(--muted);font-size:14.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.p-body.open{display:block}
-.cover{margin-top:14px;height:132px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:52px;position:relative;overflow:hidden;color:#fff}
-.cover:before,.cover:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.22)}
-.cover:before{width:190px;height:190px;right:-50px;top:-90px}.cover:after{width:120px;height:120px;left:-30px;bottom:-70px}
-.cover small{position:absolute;left:16px;bottom:10px;font-size:12px;letter-spacing:.2em;opacity:.9}
-.p-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
-.p-foot{display:flex;align-items:center;gap:8px;margin-top:15px;padding-top:13px;border-top:1px solid var(--line);flex-wrap:wrap}
-.act{border:0;background:none;color:var(--muted);padding:6px 10px;font-size:14px;border-radius:999px}
-.act:hover{background:var(--sky);color:var(--blue)}.act.liked{color:#f43f5e;background:#fff1f2}.act .n{font-weight:700}
-.views{margin-left:auto;color:var(--faint);font-size:13px}
-.del{color:#e11d48}.del:hover{background:#fff1f2;color:#e11d48}
-.comments{display:none;margin-top:14px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.comments.open{display:block}
-.comment{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
-.comment:last-of-type{border-bottom:0}.comment .avatar{width:32px;height:32px;font-size:13px}
-.comment b{font-size:13.5px}.comment time{color:var(--faint);font-size:12px;margin-left:7px}.comment p{color:var(--muted)}
-.cform{display:flex;gap:9px;margin-top:12px}.cform input{flex:1;border:1px solid var(--line);border-radius:999px;padding:9px 16px;background:var(--card);outline:0;min-width:0}
-.cform input:focus{border-color:var(--blue)}
-.empty{text-align:center;color:var(--muted);padding:64px 20px;background:var(--card);border:1px dashed var(--sky2);border-radius:18px;font-size:15px}
-.empty .big{font-size:46px;display:block;margin-bottom:10px}
-.rightcol{position:sticky;top:88px;display:flex;flex-direction:column;gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
-.card h3{font-size:16px;margin-bottom:12px}.card h3 span{color:var(--blue)}
-.usercard{text-align:center;padding-top:0;overflow:hidden}
-.usercard .banner{height:74px;margin:0 -20px;background:linear-gradient(120deg,#7dd3fc,var(--blue));position:relative}
-.usercard .banner:after{content:"🐳";position:absolute;right:14px;top:8px;font-size:38px;opacity:.55}
-.usercard .avatar{width:76px;height:76px;font-size:30px;margin:-38px auto 8px;position:relative;border:4px solid var(--card)}
-.usercard p{color:var(--muted);font-size:13px}
-.ustats{display:flex;justify-content:space-around;margin:16px 0;padding:13px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
-.ustats b{display:block;color:var(--ink);font-size:18px}
-.wide{width:100%}
-.notice{font-size:13.5px;color:var(--muted)}.notice li{margin:0 0 8px 17px}
-.hot{display:flex;flex-direction:column;gap:4px}
-.hot button{border:0;background:none;text-align:left;border-radius:10px;padding:8px 10px;font-size:14px;display:flex;gap:9px;align-items:center}
-.hot button:hover{background:var(--sky);color:var(--blue)}
-.hot .rank{width:21px;height:21px;border-radius:7px;background:var(--chip);color:var(--blue);display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
-.hot .rank.top{background:var(--blue);color:#fff}
-footer{text-align:center;color:var(--faint);font-size:13px;padding:26px 16px 40px;border-top:1px solid var(--line)}
-footer b{color:var(--blue)}
-.modal{position:fixed;inset:0;z-index:100;background:rgba(8,47,73,.45);backdrop-filter:blur(3px);display:none;place-items:center;padding:18px}
-.modal.open{display:grid}
-.dialog{background:var(--card);width:min(620px,100%);max-height:92vh;overflow:auto;border-radius:20px;padding:26px;box-shadow:0 24px 60px rgba(0,90,150,.25)}
-.dialog h2{font-size:21px;margin-bottom:4px}.dialog .sub{color:var(--muted);font-size:13px;margin-bottom:18px}
-.field{margin-bottom:15px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
-.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 14px;background:var(--soft);outline:0}
-.field textarea{min-height:140px;resize:vertical}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);background:var(--card);box-shadow:0 0 0 3px var(--sky)}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.d-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
-.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,80px);z-index:120;background:#07304d;color:#fff;padding:12px 24px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;box-shadow:0 12px 32px rgba(0,60,100,.35);pointer-events:none}
-.toast.show{transform:translate(-50%,0);opacity:1}
-.msearch{display:none;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 15px;height:44px;margin-bottom:14px}
-.msearch input{border:0;outline:0;background:none;width:100%}
-@media(max-width:1180px){.layout{grid-template-columns:224px minmax(0,1fr)}.rightcol{display:none}.topnav{display:none}}
-@media(max-width:760px){.topbar{padding:0 14px;gap:10px}.burger{display:block}.logo small,.me .nm,.me .lv{display:none}.logo b{font-size:16px}.search{display:none}.publish{padding:8px 14px}
-.layout{grid-template-columns:minmax(0,1fr);padding:80px 14px 44px}
-.sidebar{position:fixed;left:0;top:0;bottom:0;width:272px;z-index:90;border-radius:0;overflow:auto;transform:translateX(-105%);transition:.25s}
-.sidebar.open{transform:none}.overlay{display:block;position:fixed;inset:0;background:rgba(8,47,73,.4);z-index:85;opacity:0;pointer-events:none;transition:.25s}.overlay.open{opacity:1;pointer-events:auto}
-.msearch{display:flex}.hero{padding:18px}.hero h1{font-size:21px}.post{padding:17px}.p-title{font-size:18px}.row2{grid-template-columns:1fr}}
-.p-head .who .badge{display:inline-block}@media(max-width:760px){.me{display:none}.topbar{gap:8px}.topbar .publish{padding:8px 12px;font-size:14px}.logo b{font-size:15px}.logo .whale{width:36px;height:36px;font-size:20px}} </style>
-</style></head>
+.iconbtn{width:40px;height:40px;padding:0;font-size:17px;flex:none;border-radius:50%}
+.addbtn{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700;padding:9px 20px;border-radius:999px;white-space:nowrap}
+.addbtn:hover{background:var(--blue2);color:#fff}
+.me{display:flex;align-items:center;gap:9px;flex:none}.me .nm{font-size:14px;font-weight:700;line-height:1.25}.me small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.avatar{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(135deg,#f59e0b,#ff6b9d)}
+.layout{max-width:1400px;margin:0 auto;padding:88px 22px 60px;display:grid;grid-template-columns:236px minmax(0,1fr);gap:24px;align-items:start}
+.sidebar{position:sticky;top:88px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 14px;box-shadow:var(--shadow)}
+.side-user{text-align:center;padding:6px 4px 16px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.side-user .avatar{width:72px;height:72px;font-size:28px;margin:0 auto 10px}
+.side-user h2{font-size:18px}.side-user p{font-size:13px;color:var(--muted)}
+.stats{display:flex;justify-content:center;gap:26px;margin-top:12px}.stats b{display:block;font-size:17px}.stats span{font-size:12px;color:var(--muted)}
+.side-h{font-size:12px;color:var(--faint);letter-spacing:.12em;padding:8px 12px 6px}
+.nav-item{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;text-align:left;padding:10px 12px;border-radius:12px;font-size:15px}
+.nav-item:hover{background:var(--sky);color:var(--blue)}
+.nav-item.on{background:var(--sky);color:var(--blue);font-weight:700}
+.nav-item .cnt{margin-left:auto;font-size:12px;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:0 8px}
+.hero{background:linear-gradient(120deg,var(--sky),var(--card));border:1px solid var(--line);border-radius:20px;padding:30px 32px;margin-bottom:20px;box-shadow:var(--shadow)}
+.hero h1{font-size:30px;line-height:1.3}.hero h1 span{color:var(--blue)}
+.hero p{color:var(--muted);margin-top:8px;max-width:640px}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.chip{border-radius:999px;padding:6px 16px;font-size:14px}.chip.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.toolbar{display:flex;align-items:center;gap:10px;margin:4px 2px 16px;flex-wrap:wrap}
+.toolbar h2{font-size:20px;margin-right:auto}
+.toolbar select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.card:hover{border-color:var(--blue2)}
+.card-top{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.cat{color:var(--blue);background:var(--sky);border-radius:999px;padding:2px 11px;font-weight:700;font-size:13px}
+.card h3{font-size:18px;line-height:1.45;word-break:break-word}
+.card .desc{color:var(--muted);font-size:14px;word-break:break-word;white-space:pre-wrap}
+.tags{display:flex;flex-wrap:wrap;gap:7px}.tag{font-size:12px;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.card-foot{margin-top:auto;display:flex;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.card-foot .sp{flex:1}.mini{padding:4px 11px;font-size:13px;border-radius:999px}.mini.liked{color:var(--pink);border-color:var(--pink)}
+.open{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}.open:hover{background:var(--blue2);color:#fff}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:20px;padding:64px 24px;text-align:center;color:var(--muted)}
+.empty .big{font-size:46px;margin-bottom:12px}.empty h3{color:var(--ink);margin-bottom:8px}
+footer{text-align:center;color:var(--faint);font-size:13px;padding:26px 16px 40px}
+.overlay{position:fixed;inset:0;background:rgba(10,30,45,.45);z-index:100;display:none;place-items:center;padding:18px}
+.overlay.show{display:grid}
+.modal{background:var(--card);border-radius:20px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:26px;box-shadow:var(--shadow)}
+.modal h2{font-size:20px;margin-bottom:18px;display:flex;align-items:center}.modal h2 button{margin-left:auto;border:0;background:none;font-size:20px;padding:2px 8px}
+.field{margin-bottom:15px}.field label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:10px 13px;outline:0}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);background:var(--card)}
+.field textarea{min-height:110px;resize:vertical}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);background:#123;color:#fff;padding:11px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:120;font-size:14px}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media(max-width:900px){.layout{grid-template-columns:1fr;padding:80px 14px 44px}.sidebar{position:fixed;left:14px;top:76px;width:250px;z-index:90;display:none}.sidebar.open{display:block}.burger{display:block}.me .nm,.logo small{display:none}.hero{padding:24px 20px}.hero h1{font-size:24px}.addbtn{padding:8px 14px}}
+</style>
+</head>
 <body>
 <header class="topbar">
-<button class="burger" onclick="toggleSide(true)" aria-label="菜单">☰</button>
-<div class="logo" onclick="setCat('全部')"><span class="whale">🐳</span><span><b><span>Naruto</span> Galgame 论坛</b><small>开源 Galgame 网站</small></span></div>
-<nav class="topnav" id="topnav"></nav>
-<label class="search">🔍<input id="q" placeholder="搜索话题 / Galgame / 标签…" oninput="render()"></label>
-<button class="iconbtn" id="themeBtn" onclick="toggleTheme()" title="深浅色切换">🌙</button>
-<button class="publish" onclick="openModal()">✏️ 发布话题</button>
-<div class="me" onclick="setCat('我的帖子')"><span class="avatar">N</span><span><span class="nm">Naruto050819</span><br><span class="lv">Lv.6 · 萌萌的玩家</span></span></div>
+<button class="burger" id="burger" aria-label="菜单">☰</button>
+<div class="logo" id="logo"><span class="mark">🍥</span><span><b>Naruto <span>ACG</span> 资源站</b><small>动画 · 漫画 · 游戏 · 音乐 · 小说</small></span></div>
+<label class="search">🔍<input id="q" placeholder="搜索资源、标签…"></label>
+<button class="iconbtn" id="themeBtn" title="深浅色切换" aria-label="深浅色切换">🌙</button>
+<button class="addbtn" id="addBtn">＋ 添加资源</button>
+<div class="me"><span class="avatar">N</span><span class="nm">Naruto050819<small>站长</small></span></div>
 </header>
-<div class="overlay" id="overlay" onclick="toggleSide(false)"></div>
 <div class="layout">
 <aside class="sidebar" id="sidebar">
-<div class="side-user"><span class="avatar">N</span><span><b>Naruto050819</b><span>萌萌的 Galgame 玩家 🐳</span></span></div>
-<div class="side-h">论坛导航</div><div id="sidenav"></div>
-<div class="side-h">分类标签</div><div class="tagcloud" id="sidecats"></div>
-<div class="side-h">热门标签</div><div class="tagcloud" id="sidetags"></div>
-<div class="side-stats"><span><b id="stPosts">0</b>话题</span><span><b id="stLikes">0</b>点赞</span><span><b id="stComments">0</b>回复</span></div>
+<div class="side-user"><span class="avatar">N</span><h2>Naruto050819</h2><p>把喜欢的 ACG 资源整理在这里。</p><div class="stats"><div><b id="statTotal">0</b><span>资源</span></div><div><b id="statCats">0</b><span>分类</span></div><div><b id="statFav">0</b><span>收藏</span></div></div></div>
+<div class="side-h">资源分类</div>
+<nav id="sideNav"></nav>
+<div class="side-h">我的</div>
+<nav><button class="nav-item" data-view="fav">⭐ 我的收藏<span class="cnt" id="favCnt">0</span></button></nav>
 </aside>
 <main>
-<label class="msearch">🔍<input id="qm" placeholder="搜索话题 / Galgame / 标签…" oninput="syncQ(this.value)"></label>
-<section class="hero"><h1>🐳 欢迎来到 <span>Naruto Galgame 论坛</span></h1><p>最萌的 Galgame 交流社区 —— 分享话题、Galgame 收藏、全站动态与资源，和同好一起聊聊喜欢的作品吧！</p></section>
-<nav class="tabs" id="tabs"></nav>
-<div class="toolbar"><span class="count" id="count"></span>
-<button class="sort on" data-sort="new" onclick="setSort('new',this)">🕐 最新发布</button>
-<button class="sort" data-sort="hot" onclick="setSort('hot',this)">🔥 最多点赞</button>
-<button class="sort" data-sort="comment" onclick="setSort('comment',this)">💬 最多回复</button></div>
-<div class="feed" id="feed"></div>
+<section class="hero"><h1>欢迎来到 <span>Naruto ACG 资源站</span> 🍥</h1><p>这里只收录我自己整理的动画、漫画、游戏、音乐和小说资源。点「添加资源」即可新增，内容保存在本机浏览器中。</p><div class="chips" id="chips"></div></section>
+<div class="toolbar"><h2 id="listTitle">全部资源</h2><label>排序 <select id="sort"><option value="new">最新添加</option><option value="old">最早添加</option><option value="fav">收藏优先</option></select></label></div>
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty" hidden><div class="big">📦</div><h3 id="emptyTitle">还没有资源</h3><p id="emptyText">这里只会显示你自己添加的资源。</p><p style="margin-top:16px"><button class="addbtn" id="emptyAdd">＋ 添加第一条资源</button></p></div>
 </main>
-<aside class="rightcol">
-<section class="card usercard"><div class="banner"></div><span class="avatar">N</span>
-<h3 style="margin:0">Naruto050819 <span>🐳</span></h3><p>萌萌的 Galgame 玩家<br>最喜欢天蓝色的天空与大海</p>
-<div class="ustats"><span><b id="uPosts">0</b>话题</span><span><b id="uLikes">0</b>获赞</span><span><b id="uComments">0</b>回复</span></div>
-<button class="publish wide" onclick="openModal()">✏️ 发布新话题</button>
-<button class="wide" style="margin-top:9px" onclick="setCat('我的帖子')">📝 我的帖子</button></section>
-<section class="card"><h3>🔥 <span>热门话题</span></h3><div class="hot" id="hot"></div></section>
-<section class="card"><h3>🏷️ <span>热门标签</span></h3><div class="tagcloud" id="hottags" style="padding:0"></div></section>
-<section class="card"><h3>📢 <span>论坛公告</span></h3><ul class="notice"><li>欢迎来到 Naruto Galgame 论坛，发言请友善交流。</li><li>发布资源请注明出处，尊重作者与译者。</li><li>话题、收藏与动态都可以在左侧边栏切换。</li></ul></section>
-</aside>
 </div>
-<footer><b>Naruto Galgame 论坛 🐳</b> · 开源 Galgame 网站 · 话题 / Galgame / 收藏夹 / 全站动态<br>界面致敬鲲 Galgame 论坛（kungal.com）的天蓝白底风格</footer>
-<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
-<div class="dialog"><h2>✏️ 发布话题</h2><p class="sub">分享你的 Galgame 心得、情报或资源，和同好一起讨论吧 🐳</p>
-<div class="field"><label>标题 *</label><input id="fTitle" maxlength="80" placeholder="给话题起个吸引人的标题…"></div>
-<div class="row2"><div class="field"><label>分类</label><select id="fCat"></select></div>
-<div class="field"><label>标签（空格分隔）</label><input id="fTags" placeholder="如：纯爱 催泪 神作"></div></div>
-<div class="field"><label>内容 *</label><textarea id="fBody" placeholder="写下你想分享的内容…"></textarea></div>
-<div class="d-actions"><button onclick="closeModal()">取消</button><button class="publish" onclick="submitPost()">发布话题</button></div>
-</div></div>
+<footer>Naruto ACG 资源站 · 资源由站长自行整理</footer>
+<div class="overlay" id="overlay"><div class="modal" role="dialog" aria-modal="true"><h2>添加资源<button id="closeModal" aria-label="关闭">✕</button></h2>
+<form id="form">
+<div class="field"><label for="fTitle">标题 *</label><input id="fTitle" required maxlength="120" placeholder="例如：某部动画 / 漫画 / 游戏名称"></div>
+<div class="field"><label for="fCat">分类</label><select id="fCat"></select></div>
+<div class="field"><label for="fDesc">简介</label><textarea id="fDesc" maxlength="2000" placeholder="简单介绍一下这个资源…"></textarea></div>
+<div class="field"><label for="fLink">资源链接</label><input id="fLink" type="url" placeholder="https://…（可选）"></div>
+<div class="field"><label for="fTags">标签</label><input id="fTags" placeholder="用空格或逗号分隔，如：热血 完结 高清"></div>
+<div class="modal-foot"><button type="button" id="cancelBtn">取消</button><button type="submit" class="addbtn">保存资源</button></div>
+</form></div></div>
 <div class="toast" id="toast"></div>
 <script>
-const NAV=[['全部','🏠','主页话题'],['Galgame','🎮','Galgame'],['Gal收藏夹','⭐','Gal收藏夹'],['全站动态','🌊','全站动态'],['Gal情报','📰','Gal情报'],['Gal资源','📦','Gal资源'],['资源和求助','🆘','资源和求助'],['其他','💬','其他'],['我的帖子','📝','我的帖子']];
-const CATS=['Galgame','Gal收藏夹','全站动态','Gal情报','Gal资源','资源和求助','动画','漫画','游戏','音乐','其他'];
-const ICON={'Galgame':'🎮','Gal收藏夹':'⭐','全站动态':'🌊','Gal情报':'📰','Gal资源':'📦','资源和求助':'🆘','动画':'📺','漫画':'📖','游戏':'🕹️','音乐':'🎵','其他':'💬'};
-const GRAD=['linear-gradient(120deg,#38bdf8,#2563eb)','linear-gradient(120deg,#22d3ee,#0891b2)','linear-gradient(120deg,#60a5fa,#7c3aed)','linear-gradient(120deg,#34d399,#0ea5e9)','linear-gradient(120deg,#f9a8d4,#38bdf8)','linear-gradient(120deg,#fbbf24,#38bdf8)'];
-const now=Date.now(),H=3600e3;
-const SEED=[
-{id:1,title:'欢迎来到 Naruto Galgame 论坛 🐳',body:'这里是最萌的 Galgame 交流社区！可以在左侧边栏切换话题、Galgame、收藏夹与全站动态，点击右上角「发布话题」分享你的心得，帖子会保存在本地浏览器里。',cat:'全站动态',tags:['公告','新人必看'],author:'Naruto050819',time:now-2*H,likes:128,comments:[{author:'鲲鲲',text:'天蓝配色太好看了，像大海一样！🐳',time:now-H},{author:'Gal玩家',text:'打卡！期待更多 Galgame 推荐。',time:now-30*60e3}]},
-{id:2,title:'【Galgame 推荐】那些年让我们哭到天亮的催泪神作',body:'从 CLANNAD 到白色相簿2，催泪系 Galgame 总能在不经意间击中内心。大家心中的催泪天花板是哪一部？欢迎在评论区分享你的入坑作与泪点名场面。',cat:'Galgame',tags:['催泪','神作','推荐'],author:'鲲鲲',time:now-5*H,likes:96,comments:[{author:'Naruto050819',text:'白色相簿2 后劲太大了，冬天必玩。',time:now-4*H}]},
-{id:3,title:'我的 Gal 收藏夹：2026 年必玩清单整理',body:'把今年想补的作品都整理进收藏夹了：纯爱、悬疑、科幻各来几部。附上每部的简短点评与游玩顺序，萌新可以直接照着清单入坑。',cat:'Gal收藏夹',tags:['收藏夹','必玩清单','纯爱'],author:'Naruto050819',time:now-9*H,likes:74,comments:[]},
-{id:4,title:'【Gal情报】近期新作发售与汉化动态汇总',body:'汇总了最近值得关注的新作发售日、体验版与汉化进度，信息持续更新中。有遗漏欢迎补充，一起把情报楼盖高！',cat:'Gal情报',tags:['情报','新作','汉化'],author:'情报员小鲲',time:now-26*H,likes:58,comments:[{author:'路人玩家',text:'感谢整理，已收藏！',time:now-20*H}]},
-{id:5,title:'新人求助：第一部 Galgame 应该玩什么？',body:'刚入坑，想找一部剧情好、时长适中、对萌新友好的作品。偏好纯爱和日常向，求各位大佬推荐，顺便说说游玩注意事项。',cat:'资源和求助',tags:['求助','萌新','纯爱'],author:'萌新一枚',time:now-50*H,likes:33,comments:[{author:'鲲鲲',text:'先从柚子社的作品开始，轻松又甜！',time:now-48*H}]},
-{id:6,title:'聊聊 Galgame 的音乐：那些单曲循环的 OP 与 BGM',body:'一首好的 OP 能让人瞬间回到那个夏天。分享一下你歌单里循环最久的 Galgame 音乐吧，我先来：钢琴版 BGM 永远的神。',cat:'音乐',tags:['音乐','OP','BGM'],author:'音乐厨',time:now-80*H,likes:45,comments:[]}];
-let posts,liked,cat='全部',sort='new';
-try{posts=JSON.parse(localStorage.getItem('posts_v2'))||SEED}catch(e){posts=SEED}
-try{liked=new Set(JSON.parse(localStorage.getItem('liked_v2'))||[])}catch(e){liked=new Set()}
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function save(){try{localStorage.setItem('posts_v2',JSON.stringify(posts));localStorage.setItem('liked_v2',JSON.stringify([...liked]))}catch(e){}}
-function ago(t){const d=Date.now()-t;if(d<60e3)return'刚刚';if(d<H)return Math.floor(d/60e3)+' 分钟前';if(d<24*H)return Math.floor(d/H)+' 小时前';return Math.floor(d/24/H)+' 天前'}
-function hue(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h}
-function avatar(name,size){const st=size?`width:${size}px;height:${size}px;font-size:${size*.42}px;`:'';return `<span class="avatar" style="${st}background:linear-gradient(135deg,hsl(${hue(name)} 85% 62%),hsl(${(hue(name)+50)%360} 85% 48%))">${esc(String(name).slice(0,1).toUpperCase())}</span>`}
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
-function toggleTheme(){const n=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}syncTheme()}
-function syncTheme(){$('themeBtn').textContent=document.documentElement.dataset.theme==='dark'?'☀️':'🌙'}
-function toggleSide(o){$('sidebar').classList.toggle('open',o);$('overlay').classList.toggle('open',o)}
-function setCat(c){cat=c;toggleSide(false);render();window.scrollTo({top:0,behavior:'smooth'})}
-function setSort(s,el){sort=s;document.querySelectorAll('.sort').forEach(b=>b.classList.toggle('on',b===el));render()}
-function syncQ(v){$('q').value=v;render()}
-function searchTag(t){$('q').value=t;$('qm').value=t;cat='全部';render();window.scrollTo({top:0,behavior:'smooth'})}
-function openModal(){$('modal').classList.add('open');setTimeout(()=>$('fTitle').focus(),50)}
-function closeModal(){$('modal').classList.remove('open')}
-function submitPost(){const title=$('fTitle').value.trim(),body=$('fBody').value.trim();if(!title||!body)return toast('⚠️ 标题和内容不能为空');posts.unshift({id:Date.now(),title,body,cat:$('fCat').value,tags:$('fTags').value.trim().split(/\s+/).filter(Boolean).slice(0,5),author:'Naruto050819',time:Date.now(),likes:0,comments:[]});$('fTitle').value=$('fBody').value=$('fTags').value='';save();closeModal();cat='全部';render();toast('🎉 话题发布成功！')}
-function toggleLike(id){const p=posts.find(x=>x.id===id);if(!p)return;if(liked.has(id)){liked.delete(id);p.likes--}else{liked.add(id);p.likes++}save();render()}
-function toggleComments(id){$('c-'+id).classList.toggle('open');$('b-'+id).classList.toggle('open')}
-function addComment(id){const inp=$('ci-'+id),v=inp.value.trim();if(!v)return toast('⚠️ 评论不能为空');const p=posts.find(x=>x.id===id);p.comments.push({author:'Naruto050819',text:v,time:Date.now()});save();render();$('c-'+id).classList.add('open');toast('💬 评论发表成功')}
-function delPost(id){if(!confirm('确定要删除这个话题吗？'))return;posts=posts.filter(x=>x.id!==id);liked.delete(id);save();render();toast('🗑️ 话题已删除')}
-function views(p){return 128+p.likes*7+p.comments.length*53+(p.id%97)}
-function render(){
-const q=($('q').value||'').trim().toLowerCase();
-$('topnav').innerHTML=NAV.slice(1,7).map(([c,,label])=>`<button class="${cat===c?'on':''}" onclick="setCat('${c}')">${label}</button>`).join('');
-$('sidenav').innerHTML=NAV.map(([c,ic,label])=>{const n=c==='全部'?posts.length:c==='我的帖子'?posts.filter(p=>p.author==='Naruto050819').length:posts.filter(p=>p.cat===c).length;return `<button class="side-btn ${cat===c?'on':''}" onclick="setCat('${c}')"><span class="ic">${ic}</span>${label}<span class="cnt">${n}</span></button>`}).join('');
-$('sidecats').innerHTML=CATS.map(c=>`<span class="tag ${cat===c?'on':''}" onclick="setCat('${c}')">${ICON[c]||'🏷️'} ${c}</span>`).join('');
-const tags=[...new Set(posts.flatMap(p=>p.tags||[]))].slice(0,14);
-const tagHtml=tags.map(t=>`<span class="tag" onclick="searchTag('${esc(t)}')"># ${esc(t)}</span>`).join('')||'<span style="color:var(--faint);font-size:13px">暂无标签</span>';
-$('sidetags').innerHTML=tagHtml;$('hottags').innerHTML=tagHtml;
-$('tabs').innerHTML=NAV.map(([c,,label])=>`<button class="${cat===c?'on':''}" onclick="setCat('${c}')">${label}</button>`).join('');
-let list=posts.filter(p=>(cat==='全部'||(cat==='我的帖子'?p.author==='Naruto050819':p.cat===cat))&&(!q||(p.title+' '+p.body+' '+p.author+' '+p.cat+' '+(p.tags||[]).join(' ')).toLowerCase().includes(q)));
-list=[...list].sort((a,b)=>sort==='hot'?b.likes-a.likes:sort==='comment'?b.comments.length-a.comments.length:b.time-a.time);
-$('count').textContent=`共 ${list.length} 个话题 · ${cat}`;
-$('feed').innerHTML=list.length?list.map(p=>`<article class="post"><div class="p-head">${avatar(p.author)}<div class="who"><b>${esc(p.author)}</b>${p.author==='Naruto050819'?'<span class="badge">楼主</span>':''}<span>${ago(p.time)} · 发布于 ${esc(p.cat)}</span></div><span class="tag p-cat" onclick="setCat('${esc(p.cat)}')">${ICON[p.cat]||'🏷️'} ${esc(p.cat)}</span></div><h2 class="p-title" onclick="toggleComments(${p.id})">${esc(p.title)}</h2><p class="p-body" id="b-${p.id}">${esc(p.body)}</p><div class="cover" style="background:${GRAD[Math.abs(p.id)%GRAD.length]}">${ICON[p.cat]||'🐳'}<small>NARUTO GALGAME FORUM</small></div>${(p.tags||[]).length?`<div class="p-tags">${p.tags.map(t=>`<span class="tag" onclick="searchTag('${esc(t)}')"># ${esc(t)}</span>`).join('')}</div>`:''}<div class="p-foot"><button class="act ${liked.has(p.id)?'liked':''}" onclick="toggleLike(${p.id})">${liked.has(p.id)?'❤️':'🤍'} 点赞 <span class="n">${p.likes}</span></button><button class="act" onclick="toggleComments(${p.id})">💬 回复 <span class="n">${p.comments.length}</span></button><button class="act" onclick="toggleComments(${p.id})">👀 查看详情</button>${p.author==='Naruto050819'?`<button class="act del" onclick="delPost(${p.id})">🗑️ 删除</button>`:''}<span class="views">👁️ ${views(p)} 次浏览</span></div><div class="comments" id="c-${p.id}">${p.comments.length?p.comments.map(c=>`<div class="comment">${avatar(c.author,32)}<div><b>${esc(c.author)}</b><time>${ago(c.time)}</time><p>${esc(c.text)}</p></div></div>`).join(''):'<p style="color:var(--faint);font-size:14px">暂无回复，来抢沙发吧 🛋️</p>'}<div class="cform"><input id="ci-${p.id}" placeholder="友善地发表你的看法…" onkeydown="if(event.key==='Enter')addComment(${p.id})"><button class="publish" onclick="addComment(${p.id})">回复</button></div></div></article>`).join(''):`<div class="empty"><span class="big">🐳</span>这里还没有话题哦～<br><button class="publish" style="margin-top:16px" onclick="openModal()">✏️ 发布第一个话题</button></div>`;
-const mine=posts.filter(p=>p.author==='Naruto050819');
-$('stPosts').textContent=posts.length;$('stLikes').textContent=posts.reduce((s,p)=>s+p.likes,0);$('stComments').textContent=posts.reduce((s,p)=>s+p.comments.length,0);
-$('uPosts').textContent=mine.length;$('uLikes').textContent=mine.reduce((s,p)=>s+p.likes,0);$('uComments').textContent=posts.reduce((s,p)=>s+p.comments.filter(c=>c.author==='Naruto050819').length,0);
-$('hot').innerHTML=[...posts].sort((a,b)=>b.likes-a.likes).slice(0,5).map((p,i)=>`<button onclick="searchTag('${esc(p.title.slice(0,12))}')"><span class="rank ${i<3?'top':''}">${i+1}</span><span>${esc(p.title)}</span></button>`).join('');
+const CATS=[['all','全部资源','🏠'],['anime','动画','📺'],['manga','漫画','📚'],['game','游戏','🎮'],['music','音乐','🎵'],['novel','小说','📖'],['other','其他','✨']];
+const catName=c=>(CATS.find(x=>x[0]===c)||CATS[6])[1];
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function load(){
+ try{const r=JSON.parse(localStorage.getItem('acg_resources_v1'));if(Array.isArray(r))return r}catch(e){}
+ try{const old=JSON.parse(localStorage.getItem('posts_v2'))||[];
+  const mine=old.filter(p=>p&&p.author==='Naruto050819'&&Number(p.id)>1e12).map(p=>({id:p.id,title:p.title||'',cat:['anime','manga','game','music','novel'].includes(p.cat)?p.cat:'other',desc:p.body||'',link:'',tags:p.tags||[],fav:!!p.liked,time:p.time||Date.now()}));
+  localStorage.setItem('acg_resources_v1',JSON.stringify(mine));return mine}catch(e){return[]}
 }
-$('fCat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();toggleSide(false)}});
-syncTheme();render();
+let items=load(),view='all',query='';
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem('acg_resources_v1',JSON.stringify(items))}catch(e){}};
+let toastTimer;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200)}
+function fmt(t){const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function render(){
+ $('sideNav').innerHTML=CATS.map(([k,n,ic])=>`<button class="nav-item ${view===k?'on':''}" data-view="${k}">${ic} ${n}<span class="cnt">${k==='all'?items.length:items.filter(i=>i.cat===k).length}</span></button>`).join('');
+ document.querySelector('[data-view=fav]').classList.toggle('on',view==='fav');
+ $('chips').innerHTML=CATS.map(([k,n,ic])=>`<button class="chip ${view===k?'on':''}" data-view="${k}">${ic} ${n}</button>`).join('');
+ const favs=items.filter(i=>i.fav).length;
+ $('statTotal').textContent=items.length;$('statFav').textContent=favs;$('favCnt').textContent=favs;
+ $('statCats').textContent=new Set(items.map(i=>i.cat)).size;
+ $('listTitle').textContent=view==='fav'?'我的收藏':catName(view);
+ let list=items.filter(i=>(view==='all'||(view==='fav'?i.fav:i.cat===view))&&(!query||(i.title+' '+i.desc+' '+(i.tags||[]).join(' ')).toLowerCase().includes(query)));
+ const s=$('sort').value;list.sort((a,b)=>s==='old'?a.time-b.time:s==='fav'?(b.fav-a.fav)||(b.time-a.time):b.time-a.time);
+ $('grid').innerHTML=list.map(i=>`<article class="card"><div class="card-top"><span class="cat">${catName(i.cat)}</span><span>${fmt(i.time)}</span></div><h3>${esc(i.title)}</h3>${i.desc?`<p class="desc">${esc(i.desc)}</p>`:''}${i.tags&&i.tags.length?`<div class="tags">${i.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</div>`:''}<div class="card-foot"><button class="mini ${i.fav?'liked':''}" data-fav="${i.id}">${i.fav?'★ 已收藏':'☆ 收藏'}</button><span class="sp"></span>${i.link?`<a class="mini open" href="${esc(i.link)}" target="_blank" rel="noopener" style="border:1px solid var(--blue);border-radius:999px;padding:4px 11px">打开资源 ↗</a>`:''}<button class="mini" data-del="${i.id}">删除</button></div></article>`).join('');
+ const empty=!list.length;$('empty').hidden=!empty;$('grid').hidden=empty;
+ if(empty){$('emptyTitle').textContent=query?'没有找到匹配的资源':view==='fav'?'还没有收藏的资源':'还没有资源';$('emptyText').textContent=query?'换个关键词试试。':'这里只会显示你自己添加的资源，点下方按钮添加第一条。'}
+}
+document.addEventListener('click',e=>{
+ const v=e.target.closest('[data-view]');if(v){view=v.dataset.view;$('sidebar').classList.remove('open');render();return}
+ const f=e.target.closest('[data-fav]');if(f){const i=items.find(x=>String(x.id)===f.dataset.fav);if(i){i.fav=!i.fav;save();render()}return}
+ const d=e.target.closest('[data-del]');if(d){if(confirm('确定删除这条资源吗？')){items=items.filter(x=>String(x.id)!==d.dataset.del);save();render();toast('已删除')}return}
+});
+$('q').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();render()});
+$('sort').addEventListener('change',render);
+$('burger').onclick=()=>$('sidebar').classList.toggle('open');
+$('logo').onclick=()=>{view='all';query='';$('q').value='';render();scrollTo({top:0,behavior:'smooth'})};
+function themeIcon(){$('themeBtn').textContent=document.documentElement.dataset.theme==='dark'?'☀️':'🌙'}
+$('themeBtn').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}themeIcon()};themeIcon();
+$('fCat').innerHTML=CATS.slice(1).map(([k,n,ic])=>`<option value="${k}">${ic} ${n}</option>`).join('');
+const openModal=()=>{$('overlay').classList.add('show');$('fTitle').focus()};
+const closeModal=()=>$('overlay').classList.remove('show');
+$('addBtn').onclick=openModal;$('emptyAdd').onclick=openModal;$('closeModal').onclick=closeModal;$('cancelBtn').onclick=closeModal;
+$('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))closeModal()});
+$('form').addEventListener('submit',e=>{e.preventDefault();const title=$('fTitle').value.trim();if(!title)return;
+ items.unshift({id:Date.now(),title,cat:$('fCat').value,desc:$('fDesc').value.trim(),link:$('fLink').value.trim(),tags:$('fTags').value.split(/[\s,，]+/).filter(Boolean).slice(0,8),fav:false,time:Date.now()});
+ save();e.target.reset();closeModal();view='all';render();toast('资源已添加 🎉')});
+render();
 </script>
 </body>
 </html>
