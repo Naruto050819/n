@@ -66,7 +66,7 @@ button:hover{transform:translateY(-2px);border-color:var(--red2);color:var(--red
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);z-index:50;background:#3a1218;color:#fff;padding:12px 22px;border-radius:999px;border:2px solid var(--green2);box-shadow:0 12px 30px rgba(0,0,0,.25);opacity:0;transition:.35s;pointer-events:none}
 .toast.show{transform:translate(-50%,0);opacity:1}
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
-@media(max-width:820px){.layout{flex-direction:column}.sidebar{position:static;width:100%}.brand{padding:20px 16px 14px}.brand .icon{width:58px;height:58px;font-size:32px;border-radius:18px}nav{display:flex;flex-wrap:wrap;gap:6px;padding:12px}.nav-title{width:100%;margin:8px 4px 2px}.nav-item{width:auto;padding:8px 13px;border-left:0;border-radius:999px;font-size:14px}.nav-item .cnt{margin-left:2px}.side-foot{display:none}main{margin-left:0;padding:20px 14px 50px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+@media(max-width:820px){.layout{flex-direction:column}.sidebar{position:relative;width:100%}.brand{padding:20px 16px 14px}.brand .icon{width:58px;height:58px;font-size:32px;border-radius:18px}nav{display:flex;flex-wrap:wrap;gap:6px;padding:12px}.nav-title{width:100%;margin:8px 4px 2px}.nav-item{width:auto;padding:8px 13px;border-left:0;border-radius:999px;font-size:14px}.nav-item .cnt{margin-left:2px}.side-foot{display:none}main{margin-left:0;padding:20px 14px 50px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -105,7 +105,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
 <div class="toast" id="toast"></div>
 <script>
 const KEY='myResources';
-let items=[];try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){items=[]}
+let items=[];try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){items=[]}items=(Array.isArray(items)?items:[]).map((i,x)=>({id:i.id||'old'+x+'-'+Date.now().toString(36),title:i.title||i.name||'未命名',category:i.category||i.cat||i.type||'未分类',url:i.url||i.link||i.href||'',desc:i.desc||i.note||i.description||i.remark||'',pinned:!!(i.pinned||i.pin||i.top),createdAt:i.createdAt||i.time||i.date||Date.now()}));
 let editingId=null,view='all';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
