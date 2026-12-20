@@ -520,5 +520,45 @@ function restoreExamples(){askConfirm('恢复预置的 8 条示例将覆盖当�
 
 render();
 </script>
+
+<!-- ===== 自定义头像 / 背景：用户上传图片存 localStorage，刷新保留，可恢复默认 ===== -->
+<style>
+.custom-btn{padding:0 14px;border-radius:999px;white-space:nowrap}
+.logo img.mark{cursor:pointer}
+</style>
+<input type="file" id="avatarFile" accept="image/*" hidden>
+<input type="file" id="bgFile" accept="image/*" hidden>
+<script>
+(function(){
+var AV='naruto_avatar',BG='naruto_bg';
+function msg(t){if(window.toast)toast(t);else alert(t)}
+function applyAvatar(v){var img=document.querySelector('.logo img.mark');if(img)img.src=v||'icon.jpg';var ic=document.querySelector('link[rel="icon"]');if(ic)ic.href=v||'icon.jpg'}
+function applyBg(v){document.body.style.backgroundImage=v?('url("'+v+'")'):'';var w=document.querySelector('.welcome');if(w)w.style.backgroundImage=v?('url("'+v+'")'):''}
+try{applyAvatar(localStorage.getItem(AV));applyBg(localStorage.getItem(BG))}catch(e){}
+var theme=document.getElementById('themeBtn');
+var avInput=document.getElementById('avatarFile'),bgInput=document.getElementById('bgFile');
+function mk(label,title,fn){var b=document.createElement('button');b.type='button';b.className='custom-btn';b.textContent=label;b.title=title;b.onclick=fn;if(theme&&theme.parentNode)theme.parentNode.insertBefore(b,theme);else document.querySelector('.nav').appendChild(b)}
+mk('换头像','上传图片作为头像（保存在本浏览器，刷新保留）',function(){avInput.click()});
+mk('换背景','上传图片作为背景（保存在本浏览器，刷新保留）',function(){bgInput.click()});
+mk('恢复默认','恢复默认头像和背景',function(){try{localStorage.removeItem(AV);localStorage.removeItem(BG)}catch(e){}applyAvatar(null);applyBg(null);msg('已恢复默认头像和背景')});
+var logoImg=document.querySelector('.logo img.mark');
+if(logoImg){logoImg.title='点击更换头像';logoImg.addEventListener('click',function(e){e.stopPropagation();avInput.click()})}
+function process(file,maxW,maxH,square,cb){
+if(!file)return;
+if(file.type&&file.type.indexOf('image/')!==0){msg('请选择图片文件');return}
+var url=URL.createObjectURL(file),im=new Image();
+im.onload=function(){URL.revokeObjectURL(url);var sw=im.naturalWidth,sh=im.naturalHeight,sx=0,sy=0;
+if(square){var s=Math.min(sw,sh);sx=(sw-s)/2;sy=(sh-s)/2;sw=sh=s}
+var scale=Math.min(1,maxW/sw,maxH/sh),w=Math.max(1,Math.round(sw*scale)),h=Math.max(1,Math.round(sh*scale));
+var c=document.createElement('canvas');c.width=w;c.height=h;var ctx=c.getContext('2d');
+ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(im,sx,sy,sw,sh,0,0,w,h);
+cb(c.toDataURL('image/jpeg',0.85))};
+im.onerror=function(){URL.revokeObjectURL(url);msg('图片读取失败，请换一张试试')};
+im.src=url}
+function save(key,val,apply,label){try{localStorage.setItem(key,val)}catch(e){msg(label+'保存失败：图片可能太大了，请换一张小一点的');return}apply(val);msg(label+'已更新，刷新页面也会保留')}
+avInput.addEventListener('change',function(){var f=avInput.files[0];avInput.value='';process(f,256,256,true,function(v){save(AV,v,applyAvatar,'头像')})});
+bgInput.addEventListener('change',function(){var f=bgInput.files[0];bgInput.value='';process(f,1600,1600,false,function(v){save(BG,v,applyBg,'背景')})});
+})();
+</script>
 </body>
 </html>
