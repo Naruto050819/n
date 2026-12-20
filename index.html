@@ -525,6 +525,7 @@ render();
 <style>
 .custom-btn{padding:0 14px;border-radius:999px;white-space:nowrap}
 .logo img.mark{cursor:pointer}
+  .welcome{background-image:url('bg.jpg')!important;background-size:cover;background-position:center}
 </style>
 <input type="file" id="avatarFile" accept="image/*" hidden>
 <input type="file" id="bgFile" accept="image/*" hidden>
@@ -533,7 +534,7 @@ render();
 var AV='naruto_avatar',BG='naruto_bg';
 function msg(t){if(window.toast)toast(t);else alert(t)}
 function applyAvatar(v){var img=document.querySelector('.logo img.mark');if(img)img.src=v||'icon.jpg';var ic=document.querySelector('link[rel="icon"]');if(ic)ic.href=v||'icon.jpg'}
-function applyBg(v){document.body.style.backgroundImage=v?('url("'+v+'")'):'';var w=document.querySelector('.welcome');if(w)w.style.backgroundImage=v?('url("'+v+'")'):''}
+function applyBg(v){document.body.style.backgroundImage=v?('url("'+v+'")'):''}
 try{applyAvatar(localStorage.getItem(AV));applyBg(localStorage.getItem(BG))}catch(e){}
 var theme=document.getElementById('themeBtn');
 var avInput=document.getElementById('avatarFile'),bgInput=document.getElementById('bgFile');
