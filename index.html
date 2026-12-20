@@ -63,7 +63,7 @@ header{position:sticky;top:0;z-index:60;background:transparent;border-bottom:1px
 .icon-btn{width:44px;padding:0;border-radius:50%;font-size:18px;flex:none}
 .burger{display:none}
 /* ===== 首页横幅 ===== */
-.hero{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;margin:26px 0 18px}
+.hero{display:grid;grid-template-columns:1fr;gap:20px;margin:26px 0 18px}
 .welcome{border-radius:20px;padding:34px 32px;color:#26324a;background:transparent url('bg.jpg') center/cover no-repeat}
 html[data-theme="dark"] .welcome{color:#eef1ff;background:transparent url('bg.jpg') center/cover no-repeat}
 .welcome h1{font-size:30px;margin-bottom:8px}
@@ -72,12 +72,6 @@ html[data-theme="dark"] .welcome{color:#eef1ff;background:transparent url('bg.jp
 .welcome .stats b{font-size:22px;display:block}
 .random-btn{background:#fff;border:0;color:#5b3df0;font-weight:800;border-radius:999px;padding:10px 24px;box-shadow:0 6px 18px rgba(91,61,240,.25)}
 .random-btn:hover{color:#5b3df0;transform:translateY(-1px)}
-.recent{position:relative;border-radius:20px;overflow:hidden;min-height:240px;background:transparent url('bg.jpg') center/cover no-repeat;cursor:pointer}
-.recent img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.recent .glass{position:absolute;left:16px;right:16px;bottom:16px;padding:14px 18px;border-radius:16px;background:rgba(255,255,255,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#1f2329}
-html[data-theme="dark"] .recent .glass{background:rgba(20,22,28,.55);color:#e8ebf1}
-.recent .glass small{color:var(--primary);font-weight:700;letter-spacing:1px}
-.recent .glass h3{font-size:19px;margin:2px 0}
 /* ===== 两个胶囊快捷按钮 ===== */
 .quick{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 26px}
 .quick button{border:0;border-radius:999px;color:#fff;font-weight:700;padding:10px 24px;min-height:44px}
@@ -192,7 +186,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 20px 40p
 </header>
 
 <main class="wrap">
-  <!-- 首页横幅：左欢迎卡 + 右最近添加展示卡 -->
+  <!-- 首页横幅：欢迎卡 -->
   <section class="hero">
     <div class="welcome">
       <h1>欢迎回来！</h1>
@@ -204,7 +198,6 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 20px 40p
       </div>
       <button class="random-btn" onclick="randomPick()">来一发！！！</button>
     </div>
-    <div class="recent" id="recentCard" title="查看最近添加"></div>
   </section>
 
   <!-- 两个胶囊快捷按钮 -->
@@ -352,15 +345,10 @@ function fillSelect(id,label,values,current){
   var el=$(id);el.innerHTML='<option value="">'+label+'</option>'+values.map(function(v){return '<option'+(v===current?' selected':'')+'>'+esc(v)+'</option>'}).join('');
 }
 function render(){
-  /* 统计与最近添加展示卡 */
+  /* 统计 */
   $('statTotal').textContent=resources.length;
   $('statFav').textContent=resources.filter(function(r){return r.favorite}).length;
   $('statCat').textContent=uniq('category').length;
-  var latest=resources.slice().sort(function(a,b){return String(b.createdAt).localeCompare(String(a.createdAt))})[0];
-  $('recentCard').innerHTML=latest?((latest.cover?'<img src="'+esc(latest.cover)+'" alt="" onerror="this.remove()">':'')+
-    '<div class="glass"><small> 最近添加</small><h3>'+esc(latest.name)+'</h3>'+stars(latest.rating)+'<div class="meta"><span>'+esc(latest.category)+'</span><span>'+esc(latest.platform)+'</span><span>'+esc(latest.createdAt)+'</span></div></div>')
-    :'<div class="glass"><h3>还没有资源</h3><p>点「添加资源」开始收藏吧</p></div>';
-  $('recentCard').onclick=latest?function(){openDetail(latest.id)}:null;
   /* 下拉筛选与导航菜单 */
   fillSelect('fCategory','全部分类',uniq('category'),state.category);
   fillSelect('fTag','全部标签',uniq('tags'),state.tag);
