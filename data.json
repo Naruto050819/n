@@ -22,27 +22,6 @@
       "favorite": false
     },
     {
-      "id": "ex7",
-      "name": "周杰伦《最伟大的作品》",
-      "category": "音乐",
-      "tags": [
-        "华语",
-        "流行"
-      ],
-      "platform": "网页",
-      "language": "中文",
-      "localized": "无需汉化",
-      "version": "无损版",
-      "cover": "https://picsum.photos/seed/jay/640/400",
-      "url": "https://example.com/jay",
-      "code": "",
-      "rating": 4.5,
-      "note": "哥的青春回来了，粉色海洋循环中。",
-      "createdAt": "2026-12-02",
-      "source": "音乐平台",
-      "favorite": true
-    },
-    {
       "id": "ex8",
       "name": "Python 入门到精通课程",
       "category": "课程",
@@ -64,5 +43,5 @@
       "favorite": false
     }
   ],
-  "updatedAt": 1797784075912
+  "updatedAt": 1797784077760
 }
