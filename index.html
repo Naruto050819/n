@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ACG 资源站</title>
+<title>ACG</title>
 <meta name="description" content="ACG 资源分享与收藏">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23f31260'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>A</text></svg>">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch(e){}</script>
@@ -77,10 +77,11 @@ html[data-theme=dark] .hero .banner{background:linear-gradient(115deg,#3b0a1e,#8
 .field{display:grid;gap:7px}
 .field.full{grid-column:1/-1}
 .field label{font-size:13px;font-weight:600;color:var(--muted)}
-.field input,.field select,.field textarea{width:100%;padding:11px 14px;border-radius:12px;border:1px solid transparent;background:var(--input);color:var(--ink);outline:none;font:inherit;font-size:14px;transition:.18s}
+.field input,.field textarea{width:100%;padding:11px 14px;border-radius:12px;border:1px solid transparent;background:var(--input);color:var(--ink);outline:none;font:inherit;font-size:14px;transition:.18s}
 .field textarea{resize:vertical;min-height:76px}
-.field input:focus,.field select:focus,.field textarea:focus{background:var(--card);border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 16%,transparent)}
-.form-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.field input:focus,.field textarea:focus{background:var(--card);border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 16%,transparent)}
+.form-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center}
+.form-actions .spacer{flex:1}
 .toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .toolbar h2{font-size:20px;display:flex;align-items:center;gap:10px}
 .toolbar h2::before{content:"";width:4px;height:22px;border-radius:99px;background:var(--primary)}
@@ -97,11 +98,12 @@ html[data-theme=dark] .hero .banner{background:linear-gradient(115deg,#3b0a1e,#8
 .card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.09);border-color:var(--faint)}
 .res-list.grid .card{grid-template-columns:1fr;padding:0;overflow:hidden}
 .cover-art{border-radius:12px;min-height:132px;display:grid;place-items:center;color:rgba(255,255,255,.94);font-size:44px;font-weight:800;position:relative;overflow:hidden}
-.cover-art::after{content:attr(data-cat);position:absolute;left:10px;bottom:8px;font-size:11px;font-weight:600;letter-spacing:1px;background:rgba(0,0,0,.28);padding:2px 9px;border-radius:999px;backdrop-filter:blur(4px)}
+.cover-art::after{content:attr(data-cat);position:absolute;left:10px;bottom:8px;font-size:11px;font-weight:600;letter-spacing:1px;background:rgba(0,0,0,.28);padding:2px 9px;border-radius:999px;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .res-list.grid .cover-art{border-radius:0;min-height:150px}
 .res-list.grid .card-body{padding:16px 18px 18px}
 .card-body{min-width:0;display:flex;flex-direction:column}
 .card h3{font-size:17px;line-height:1.45;word-break:break-word}
+.pin-badge{display:inline-block;vertical-align:2px;margin-left:8px;font-size:11px;font-weight:700;color:#fff;background:var(--primary);padding:2px 9px;border-radius:999px}
 .meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--faint);font-size:12.5px;margin:8px 0 10px}
 .desc{color:var(--muted);font-size:13.5px;line-height:1.75;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
@@ -129,10 +131,8 @@ footer{text-align:center;color:var(--faint);font-size:12.5px;padding:8px 0 4px;l
 <body>
 <header class="topbar"><div class="top-in">
 <button class="logo" onclick="goHome()"><span class="mark">A</span>ACG<em>资源站</em></button>
-<nav class="top-nav" id="topNav">
-<button data-cat="全部" class="on">首页</button><button data-cat="游戏">游戏</button><button data-cat="动漫">动漫</button><button data-cat="漫画">漫画</button><button data-cat="音乐">音乐</button><button data-cat="其他">其他</button>
-</nav>
-<div class="top-search"><input id="searchInput" type="search" placeholder="搜索资源、标签…"></div>
+<nav class="top-nav" id="topNav"><button data-view="all" class="on">首页</button><button data-view="pinned">置顶收藏</button></nav>
+<div class="top-search"><input id="searchInput" type="search" placeholder="搜索资源、分类…"></div>
 <button class="icon-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">🌙</button>
 </div></header>
 <div class="layout">
@@ -140,30 +140,29 @@ footer{text-align:center;color:var(--faint);font-size:12.5px;padding:8px 0 4px;l
 <section class="side-card profile">
 <div class="cover"></div><div class="avatar">🐋</div>
 <h1>ACG <em>资源站</em></h1><p>分享 · 收藏 · 热爱</p>
-<div class="mini-stats"><div><b id="sideTotal">0</b><span>资源</span></div><div><b id="sideViews">0</b><span>浏览</span></div><div><b id="sideToday">0</b><span>今日新增</span></div></div>
+<div class="mini-stats"><div><b id="sideTotal">0</b><span>资源</span></div><div><b id="sideCats">0</b><span>分类</span></div><div><b id="sidePinned">0</b><span>置顶</span></div></div>
 </section>
 <section class="side-card"><h3>分类导航</h3><div id="sideNav"></div></section>
-<section class="side-card"><h3>热门标签</h3><div class="tag-cloud" id="tagCloud"></div></section>
+<section class="side-card"><h3>热门分类</h3><div class="tag-cloud" id="tagCloud"></div></section>
 <div class="side-foot">数据保存在本地浏览器<br><a href="https://github.com/Naruto050819/n" target="_blank" rel="noopener">GitHub 仓库</a> · ACG 资源站</div>
 </aside>
 <main class="main">
 <section class="hero"><div class="banner"></div><div class="hero-body">
 <h2>发现你喜欢的 <em>ACG 资源</em></h2>
-<p>游戏、动漫、漫画与音乐一站收藏。发布你的资源链接，用标签整理，用搜索快速找到它。</p>
-<div class="hero-chips"><span class="chip">📦 共 <b id="statTotal">0</b> 个资源</span><span class="chip">👀 累计浏览 <b id="statViews">0</b></span><span class="chip">✨ 今日新增 <b id="statToday">0</b></span></div>
+<p>游戏、动漫、漫画与音乐一站收藏。发布你的资源链接，用分类整理，用搜索快速找到它。</p>
+<div class="hero-chips"><span class="chip">📦 共 <b id="statTotal">0</b> 个资源</span><span class="chip">🏷️ <b id="statCats">0</b> 个分类</span><span class="chip">📌 置顶 <b id="statPinned">0</b></span></div>
 </div></section>
 <section class="panel" id="publishPanel">
-<div class="panel-head"><h2 id="formTitle">发布资源</h2><span class="sub">填写后立即出现在下方列表</span></div>
+<div class="panel-head"><h2 id="formTitle">发布新资源</h2><span class="sub">填写后立即出现在下方列表</span></div>
 <form id="resForm"><div class="form-grid">
-<div class="field full"><label for="fTitle">标题 *</label><input id="fTitle" required maxlength="120" placeholder="例如：某游戏中文版 / 某动画合集"></div>
-<div class="field"><label for="fCat">分类</label><select id="fCat"><option>游戏</option><option>动漫</option><option>漫画</option><option>音乐</option><option>其他</option></select></div>
-<div class="field"><label for="fTags">标签（逗号分隔）</label><input id="fTags" placeholder="例如：汉化, 完结, 高清"></div>
-<div class="field full"><label for="fLink">资源链接 *</label><input id="fLink" required type="url" placeholder="https://…"></div>
+<div class="field full"><label for="fTitle">标题</label><input id="fTitle" required maxlength="120" placeholder="例如：某游戏中文版 / 某动画合集"></div>
+<div class="field"><label for="fCat">分类（即标签）</label><input id="fCat" placeholder="例如：游戏 / 动漫 / 工具" list="catList"><datalist id="catList"></datalist></div>
+<div class="field"><label for="fLink">链接</label><input id="fLink" required placeholder="https://…"></div>
 <div class="field full"><label for="fDesc">简介</label><textarea id="fDesc" maxlength="600" placeholder="简单介绍一下这个资源：版本、大小、提取码等…"></textarea></div>
-</div><div class="form-actions"><button type="submit" class="primary" id="submitBtn">发布资源</button><button type="button" id="cancelEdit" style="display:none">取消编辑</button></div></form>
+</div><div class="form-actions"><button type="submit" class="primary" id="submitBtn">💾 保存资源</button><button type="button" id="cancelEdit" style="display:none">取消编辑</button><span class="spacer"></span><button type="button" id="exportBtn">⬇️ 备份导出</button><button type="button" id="importBtn">⬆️ 导入</button><input type="file" id="importFile" accept="application/json,.json" hidden></div></form>
 </section>
 <div class="toolbar"><h2>资源列表 <span class="count" id="listCount"></span></h2>
-<div class="seg" id="sortSeg"><button data-sort="new" class="on">最新</button><button data-sort="hot">最热</button><button data-sort="old">最早</button></div>
+<div class="seg" id="sortSeg"><button data-sort="new" class="on">最新</button><button data-sort="old">最早</button></div>
 <div class="view-btns"><button id="listBtn" class="on" title="列表视图">☰</button><button id="gridBtn" title="网格视图">▦</button></div>
 </div>
 <section class="res-list" id="resList"></section>
@@ -173,74 +172,76 @@ footer{text-align:center;color:var(--faint);font-size:12.5px;padding:8px 0 4px;l
 <div class="modal-mask" id="modalMask"><div class="modal" id="modalBox"></div></div>
 <div class="toast" id="toast"></div>
 <script>
-const CATS=['全部','游戏','动漫','漫画','音乐','其他'];
-const ICONS={'游戏':'🎮','动漫':'📺','漫画':'📖','音乐':'🎵','其他':'📦'};
-const GRADS={'游戏':'linear-gradient(135deg,#f472b6,#f31260 55%,#7c3aed)','动漫':'linear-gradient(135deg,#38bdf8,#2563eb 60%,#7c3aed)','漫画':'linear-gradient(135deg,#fbbf24,#f97316 60%,#dc2626)','音乐':'linear-gradient(135deg,#34d399,#059669 60%,#0f766e)','其他':'linear-gradient(135deg,#a78bfa,#7c3aed 60%,#4c1d95)'};
-const SAMPLES=[
-{id:'s1',title:'示例：经典 Galgame 汉化合集',cat:'游戏',tags:['汉化','合集'],link:'https://example.com/galgame',desc:'这是一条示例资源。点击「前往资源」打开链接，也可以编辑或删除它，换成你自己的收藏。',views:128,createdAt:Date.now()-864e5*3},
-{id:'s2',title:'示例：治愈系动画推荐清单',cat:'动漫',tags:['治愈','推荐'],link:'https://example.com/anime',desc:'用标签整理资源，在左侧边栏点标签即可快速筛选，顶部搜索框支持标题与简介搜索。',views:86,createdAt:Date.now()-864e5*2},
-{id:'s3',title:'示例：ACG 音乐精选歌单',cat:'音乐',tags:['歌单','精选'],link:'https://example.com/music',desc:'右上角按钮可切换深色 / 浅色模式，偏好会自动保存。',views:42,createdAt:Date.now()-864e5}
-];
-let resources=load(),curCat='全部',curTag='',keyword='',sort='new',editingId=null;
-function load(){try{const r=JSON.parse(localStorage.getItem('myResources'));if(Array.isArray(r))return r}catch(e){}return SAMPLES.slice()}
-function save(){try{localStorage.setItem('myResources',JSON.stringify(resources))}catch(e){}}
+/* 数据结构与旧版完全兼容：localStorage 键 myResources，字段 id/pinned/createdAt/title/category/url/desc */
+const KEY='myResources';
+const GRADS=['linear-gradient(135deg,#f472b6,#f31260 55%,#7c3aed)','linear-gradient(135deg,#38bdf8,#2563eb 60%,#7c3aed)','linear-gradient(135deg,#fbbf24,#f97316 60%,#dc2626)','linear-gradient(135deg,#34d399,#059669 60%,#0f766e)','linear-gradient(135deg,#a78bfa,#7c3aed 60%,#4c1d95)','linear-gradient(135deg,#fb7185,#e11d48 60%,#881337)'];
+const ICONS={'游戏':'🎮','动漫':'📺','漫画':'📖','音乐':'🎵','工具':'🛠️','学习':'📚','娱乐':'🎬'};
+let items=load(),view='all',keyword='',sort='new',editingId=null;
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(r))return r}catch(e){}return[]}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const catOf=i=>i.category||'未分类';
+function iconFor(c){for(const k in ICONS)if(c.includes(k))return ICONS[k];return'📦'}
+function gradFor(c){let h=0;for(const ch of c)h=(h*31+ch.charCodeAt(0))>>>0;return GRADS[h%GRADS.length]}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
-function fmtDate(ts){const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function isToday(ts){return fmtDate(ts)===fmtDate(Date.now())}
-function filtered(){let list=resources.filter(r=>(curCat==='全部'||r.cat===curCat)&&(!curTag||(r.tags||[]).includes(curTag))&&(!keyword||(r.title+' '+r.desc+' '+(r.tags||[]).join(' ')).toLowerCase().includes(keyword)));
-if(sort==='new')list.sort((a,b)=>b.createdAt-a.createdAt);else if(sort==='old')list.sort((a,b)=>a.createdAt-b.createdAt);else list.sort((a,b)=>(b.views||0)-(a.views||0));return list}
+function fmtDate(ts){return new Date(ts).toLocaleString('zh-CN',{hour12:false})}
+function cats(){const m={};items.forEach(i=>{const c=catOf(i);m[c]=(m[c]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function filtered(){let list=items.filter(i=>view==='all'||(view==='pinned'&&i.pinned)||(view.startsWith('cat:')&&catOf(i)===view.slice(4)));
+if(keyword)list=list.filter(i=>[i.title,i.category,i.url,i.desc].join(' ').toLowerCase().includes(keyword));
+list.sort((a,b)=>((b.pinned?1:0)-(a.pinned?1:0))||(sort==='new'?b.createdAt-a.createdAt:a.createdAt-b.createdAt));return list}
 function render(){
-const total=resources.length,views=resources.reduce((s,r)=>s+(r.views||0),0),today=resources.filter(r=>isToday(r.createdAt)).length;
-$('sideTotal').textContent=total;$('sideViews').textContent=views;$('sideToday').textContent=today;
-$('statTotal').textContent=total;$('statViews').textContent=views;$('statToday').textContent=today;
-$('sideNav').innerHTML=CATS.map(c=>`<button class="nav-item ${c===curCat?'on':''}" data-cat="${c}"><span>${c==='全部'?'🏠':ICONS[c]}</span>${c}<span class="cnt">${c==='全部'?total:resources.filter(r=>r.cat===c).length}</span></button>`).join('');
-document.querySelectorAll('#topNav button').forEach(b=>b.classList.toggle('on',b.dataset.cat===curCat));
-const tagCount={};resources.forEach(r=>(r.tags||[]).forEach(t=>tagCount[t]=(tagCount[t]||0)+1));
-const tags=Object.entries(tagCount).sort((a,b)=>b[1]-a[1]).slice(0,18);
-$('tagCloud').innerHTML=tags.length?tags.map(([t,n])=>`<button class="tag ${t===curTag?'on':''}" data-tag="${esc(t)}"># ${esc(t)} ${n}</button>`).join(''):'<span style="color:var(--faint);font-size:13px;padding:0 4px">暂无标签</span>';
+const cs=cats(),pinned=items.filter(i=>i.pinned).length;
+$('sideTotal').textContent=items.length;$('sideCats').textContent=cs.length;$('sidePinned').textContent=pinned;
+$('statTotal').textContent=items.length;$('statCats').textContent=cs.length;$('statPinned').textContent=pinned;
+$('catList').innerHTML=cs.map(([c])=>`<option value="${esc(c)}">`).join('');
+$('sideNav').innerHTML=`<button class="nav-item ${view==='all'?'on':''}" data-view="all"><span>🏠</span>全部资源<span class="cnt">${items.length}</span></button><button class="nav-item ${view==='pinned'?'on':''}" data-view="pinned"><span>📌</span>置顶收藏<span class="cnt">${pinned}</span></button>`+cs.map(([c,n])=>`<button class="nav-item ${view==='cat:'+c?'on':''}" data-view="cat:${esc(c)}"><span>${iconFor(c)}</span>${esc(c)}<span class="cnt">${n}</span></button>`).join('');
+document.querySelectorAll('#topNav button').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
+$('tagCloud').innerHTML=cs.length?cs.slice(0,18).map(([c,n])=>`<button class="tag ${view==='cat:'+c?'on':''}" data-view="cat:${esc(c)}"># ${esc(c)} ${n}</button>`).join(''):'<span style="color:var(--faint);font-size:13px;padding:0 4px">暂无分类</span>';
 const list=filtered();
 $('listCount').textContent='· '+list.length+' 个';
 $('empty').style.display=list.length?'none':'block';
-$('resList').innerHTML=list.map(r=>`<article class="card">
-<div class="cover-art" data-cat="${esc(r.cat)}" style="background:${GRADS[r.cat]||GRADS['其他']}">${ICONS[r.cat]||'📦'}</div>
-<div class="card-body"><h3>${esc(r.title)}</h3>
-<div class="meta"><span>📁 ${esc(r.cat)}</span><span>🗓 ${fmtDate(r.createdAt)}</span><span>👀 ${r.views||0} 次浏览</span></div>
-<p class="desc">${esc(r.desc||'暂无简介')}</p>
-${(r.tags||[]).length?`<div class="tags">${r.tags.map(t=>`<button class="tag" data-tag="${esc(t)}"># ${esc(t)}</button>`).join('')}</div>`:''}
-<div class="card-actions"><button class="primary dl" data-open="${r.id}">⬇ 前往资源</button><button class="ghost" data-detail="${r.id}">详情</button><button class="ghost" data-copy="${r.id}">复制链接</button><button class="ghost" data-edit="${r.id}">编辑</button><button class="ghost" data-del="${r.id}">删除</button></div>
+$('resList').innerHTML=list.map(i=>`<article class="card">
+<div class="cover-art" data-cat="${esc(catOf(i))}" style="background:${gradFor(catOf(i))}">${iconFor(catOf(i))}</div>
+<div class="card-body"><h3>${esc(i.title)}${i.pinned?'<span class="pin-badge">📌 置顶</span>':''}</h3>
+<div class="meta"><span>🕐 添加于 ${fmtDate(i.createdAt)}</span><span>🏷️ ${esc(catOf(i))}</span></div>
+<p class="desc">${esc(i.desc||'暂无简介')}</p>
+<div class="tags"><button class="tag" data-view="cat:${esc(catOf(i))}"># ${esc(catOf(i))}</button></div>
+<div class="card-actions"><button class="primary dl" data-open="${i.id}">⬇ 前往资源</button><button class="ghost" data-detail="${i.id}">详情</button><button class="ghost" data-copy="${i.id}">复制链接</button><button class="ghost" data-pin="${i.id}">${i.pinned?'取消置顶':'📌 置顶'}</button><button class="ghost" data-edit="${i.id}">编辑</button><button class="ghost" data-del="${i.id}">删除</button></div>
 </div></article>`).join('');
 }
-function setCat(c){curCat=c;render()}
-function goHome(){curCat='全部';curTag='';keyword='';$('searchInput').value='';render();window.scrollTo({top:0,behavior:'smooth'})}
+function setView(v){view=v;render()}
+function goHome(){view='all';keyword='';$('searchInput').value='';render();window.scrollTo({top:0,behavior:'smooth'})}
 document.addEventListener('click',e=>{
-const nav=e.target.closest('[data-cat]');if(nav&&nav.closest('#sideNav,#topNav')){setCat(nav.dataset.cat);return}
-const tg=e.target.closest('[data-tag]');if(tg){curTag=curTag===tg.dataset.tag?'':tg.dataset.tag;render();return}
-const open=e.target.closest('[data-open]');if(open){const r=resources.find(x=>x.id===open.dataset.open);if(r){r.views=(r.views||0)+1;save();render();window.open(r.link,'_blank','noopener')}return}
+const nv=e.target.closest('[data-view]');if(nv){setView(nv.dataset.view);return}
+const open=e.target.closest('[data-open]');if(open){const i=items.find(x=>x.id===open.dataset.open);if(i&&i.url)window.open(i.url,'_blank','noopener');return}
 const det=e.target.closest('[data-detail]');if(det){showDetail(det.dataset.detail);return}
-const cp=e.target.closest('[data-copy]');if(cp){const r=resources.find(x=>x.id===cp.dataset.copy);if(r&&navigator.clipboard)navigator.clipboard.writeText(r.link).then(()=>toast('链接已复制')).catch(()=>toast('复制失败'));return}
+const cp=e.target.closest('[data-copy]');if(cp){const i=items.find(x=>x.id===cp.dataset.copy);if(i&&navigator.clipboard)navigator.clipboard.writeText(i.url||'').then(()=>toast('链接已复制')).catch(()=>toast('复制失败'));return}
+const pin=e.target.closest('[data-pin]');if(pin){const i=items.find(x=>x.id===pin.dataset.pin);if(i){i.pinned=!i.pinned;persist();render();toast(i.pinned?'已置顶 📌':'已取消置顶')}return}
 const ed=e.target.closest('[data-edit]');if(ed){startEdit(ed.dataset.edit);return}
-const del=e.target.closest('[data-del]');if(del){const r=resources.find(x=>x.id===del.dataset.del);if(r&&confirm('确定删除「'+r.title+'」吗？')){resources=resources.filter(x=>x.id!==r.id);save();render();toast('已删除')}return}
+const del=e.target.closest('[data-del]');if(del){const i=items.find(x=>x.id===del.dataset.del);if(i&&confirm('确定删除「'+i.title+'」吗？')){items=items.filter(x=>x.id!==i.id);persist();render();toast('已删除')}return}
 });
-function showDetail(id){const r=resources.find(x=>x.id===id);if(!r)return;
-$('modalBox').innerHTML=`<div class="cover-art" data-cat="${esc(r.cat)}" style="background:${GRADS[r.cat]||GRADS['其他']}">${ICONS[r.cat]||'📦'}</div><div class="modal-body"><button class="modal-close" onclick="closeModal()" aria-label="关闭">✕</button><h3>${esc(r.title)}</h3><div class="meta"><span>📁 ${esc(r.cat)}</span><span>🗓 ${fmtDate(r.createdAt)}</span><span>👀 ${r.views||0} 次浏览</span></div><p class="desc">${esc(r.desc||'暂无简介')}</p>${(r.tags||[]).length?`<div class="tags">${r.tags.map(t=>`<span class="tag"># ${esc(t)}</span>`).join('')}</div>`:''}<div class="card-actions"><button class="primary dl" data-open="${r.id}">⬇ 前往资源</button><button class="ghost" data-copy="${r.id}">复制链接</button></div></div>`;
+function showDetail(id){const i=items.find(x=>x.id===id);if(!i)return;
+$('modalBox').innerHTML=`<div class="cover-art" data-cat="${esc(catOf(i))}" style="background:${gradFor(catOf(i))}">${iconFor(catOf(i))}</div><div class="modal-body"><button class="modal-close" onclick="closeModal()" aria-label="关闭">✕</button><h3>${esc(i.title)}${i.pinned?'<span class="pin-badge">📌 置顶</span>':''}</h3><div class="meta"><span>🕐 添加于 ${fmtDate(i.createdAt)}</span><span>🏷️ ${esc(catOf(i))}</span></div><p class="desc">${esc(i.desc||'暂无简介')}</p><div class="card-actions"><button class="primary dl" data-open="${i.id}">⬇ 前往资源</button><button class="ghost" data-copy="${i.id}">复制链接</button></div></div>`;
 $('modalMask').classList.add('open')}
 function closeModal(){$('modalMask').classList.remove('open')}
 $('modalMask').addEventListener('click',e=>{if(e.target.id==='modalMask')closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
-function startEdit(id){const r=resources.find(x=>x.id===id);if(!r)return;editingId=id;
-$('fTitle').value=r.title;$('fCat').value=r.cat;$('fTags').value=(r.tags||[]).join(', ');$('fLink').value=r.link;$('fDesc').value=r.desc||'';
-$('formTitle').textContent='编辑资源';$('submitBtn').textContent='保存修改';$('cancelEdit').style.display='';
+function startEdit(id){const i=items.find(x=>x.id===id);if(!i)return;editingId=id;
+$('fTitle').value=i.title;$('fCat').value=i.category||'';$('fLink').value=i.url||'';$('fDesc').value=i.desc||'';
+$('formTitle').textContent='编辑资源';$('submitBtn').textContent='💾 保存修改';$('cancelEdit').style.display='';
 $('publishPanel').scrollIntoView({behavior:'smooth'});$('fTitle').focus()}
-function resetForm(){editingId=null;$('resForm').reset();$('formTitle').textContent='发布资源';$('submitBtn').textContent='发布资源';$('cancelEdit').style.display='none'}
+function resetForm(){editingId=null;$('resForm').reset();$('formTitle').textContent='发布新资源';$('submitBtn').textContent='💾 保存资源';$('cancelEdit').style.display='none'}
 $('cancelEdit').addEventListener('click',resetForm);
 $('resForm').addEventListener('submit',e=>{e.preventDefault();
-const data={title:$('fTitle').value.trim(),cat:$('fCat').value,tags:$('fTags').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean),link:$('fLink').value.trim(),desc:$('fDesc').value.trim()};
-if(!data.title||!data.link)return;
-if(editingId){Object.assign(resources.find(x=>x.id===editingId),data);toast('已保存修改')}
-else{resources.unshift({id:'r'+Date.now(),views:0,createdAt:Date.now(),...data});toast('发布成功 🎉')}
-save();resetForm();render()});
+const title=$('fTitle').value.trim(),url=$('fLink').value.trim();if(!title||!url)return;
+const data={title,category:$('fCat').value.trim()||'未分类',url,desc:$('fDesc').value.trim()};
+if(editingId){Object.assign(items.find(x=>x.id===editingId),data);toast('已保存修改')}
+else{items.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),pinned:false,createdAt:Date.now(),...data});toast('发布成功 🎉')}
+persist();resetForm();render()});
+$('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='acg-resources-backup.json';a.click();URL.revokeObjectURL(a.href);toast('备份已导出 ⬇️')});
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(txt=>{try{const data=JSON.parse(txt);if(!Array.isArray(data))throw 0;const ids=new Set(items.map(i=>i.id));let n=0;data.forEach(i=>{if(i&&i.title&&!ids.has(i.id)){items.push({id:i.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7),pinned:!!i.pinned,createdAt:i.createdAt||Date.now(),title:String(i.title),category:i.category||'未分类',url:i.url||'',desc:i.desc||''});n++}});persist();render();toast('⬆️ 已导入 '+n+' 条资源')}catch(err){toast('导入失败：文件格式不正确')}e.target.value=''})});
 $('searchInput').addEventListener('input',e=>{keyword=e.target.value.trim().toLowerCase();render()});
 $('sortSeg').addEventListener('click',e=>{const b=e.target.closest('[data-sort]');if(!b)return;sort=b.dataset.sort;document.querySelectorAll('#sortSeg button').forEach(x=>x.classList.toggle('on',x===b));render()});
 $('gridBtn').addEventListener('click',()=>{$('resList').classList.add('grid');$('gridBtn').classList.add('on');$('listBtn').classList.remove('on')});
