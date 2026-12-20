@@ -173,7 +173,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 20px 40p
       <div><button onclick="toggleDrop('dataDrop',event)">数据备份 ▾</button>
         <div class="drop" id="dataDrop">
           <button onclick="exportJSON()">导出 JSON 备份</button>
-          <button onclick="document.getElementById('importFile').click()">导入 JSON 备份</button>
+          <!-- 全量数据打开页面时自动从 data.json 加载，无需手动导入 -->
           <button onclick="restoreExamples()">↺ 恢复 8 条示例</button>
         </div>
       </div>
@@ -298,10 +298,10 @@ function examples(){return [
  {id:'ex7',name:'周杰伦《最伟大的作品》',category:'音乐',tags:['华语','流行'],platform:'网页',language:'中文',localized:'无需汉化',version:'无损版',cover:'https://picsum.photos/seed/jay/640/400',url:'https://example.com/jay',code:'',rating:4.5,note:'哥的青春回来了，粉色海洋循环中。',createdAt:'2026-12-02',source:'音乐平台',favorite:true},
  {id:'ex8',name:'Python 入门到精通课程',category:'课程',tags:['编程','教程'],platform:'PC',language:'中文',localized:'无需汉化',version:'2026版',cover:'https://picsum.photos/seed/python/640/400',url:'https://example.com/python',code:'py66',rating:4,note:'跟着学做小项目，适合零基础。',createdAt:'2026-11-28',source:'公开课',favorite:false}
 ]}
-var resources=[];
-try{resources=JSON.parse(localStorage.getItem(LS_KEY))||[]}catch(e){resources=[]}
-if(!Array.isArray(resources)||!resources.length){resources=examples();save()}
-function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(resources))}catch(e){}}
+var resources=[],remoteBase=[],remoteLoaded=false;var OVERLAY_KEY='naruto_local_overlay_v1';
+/* 全量每次打开从 data.json 拉取，旧本地全量不覆盖远程 */
+/* 不再用示例或本地全量填充 */
+function cloneList(a){return JSON.parse(JSON.stringify(a||[]))} function readOverlay(){try{var o=JSON.parse(localStorage.getItem(OVERLAY_KEY)||'null');if(o&&typeof o==='object')return{favorites:o.favorites||{},upserts:o.upserts||{},deleted:o.deleted||[],deletedAll:!!o.deletedAll}}catch(e){} var fav={};try{var old=JSON.parse(localStorage.getItem(LS_KEY)||'[]');if(Array.isArray(old))old.forEach(function(x){if(x&&x.id!=null&&x.favorite)fav[String(x.id)]=true})}catch(e){} return{favorites:fav,upserts:{},deleted:[],deletedAll:false}} function applyOverlay(list){var o=readOverlay(),del={};o.deleted.forEach(function(id){del[String(id)]=1});var out=o.deletedAll?[]:list.filter(function(x){return !del[String(x.id)]}).map(function(x){var u=o.upserts[String(x.id)];return u?Object.assign({},u):Object.assign({},x)});var ids={};out.forEach(function(x){ids[String(x.id)]=1});Object.keys(o.upserts).forEach(function(id){if(!ids[id]&&!del[id])out.unshift(Object.assign({},o.upserts[id]))});out.forEach(function(x){if(Object.prototype.hasOwnProperty.call(o.favorites,String(x.id)))x.favorite=!!o.favorites[String(x.id)]});return out} function save(){if(!remoteLoaded)return;var base={},seen={},o={favorites:{},upserts:{},deleted:[],deletedAll:false};remoteBase.forEach(function(x){base[String(x.id)]=x});resources.forEach(function(x){var id=String(x.id),b=base[id];seen[id]=1;if(!b){o.upserts[id]=Object.assign({},x);return}var a=Object.assign({},x),c=Object.assign({},b);delete a.favorite;delete c.favorite;if(JSON.stringify(a)!==JSON.stringify(c))o.upserts[id]=Object.assign({},x);if(!!x.favorite!==!!b.favorite)o.favorites[id]=!!x.favorite});remoteBase.forEach(function(x){if(!seen[String(x.id)])o.deleted.push(String(x.id))});if(remoteBase.length&&o.deleted.length===remoteBase.length){o.deletedAll=true;o.deleted=[]}try{localStorage.setItem(OVERLAY_KEY,JSON.stringify(o));localStorage.removeItem(LS_KEY)}catch(e){}}
 
 /* ===== 状态与工具 ===== */
 var state={q:'',category:'',tag:'',platform:'',language:'',localized:'',favOnly:false,sort:'new',view:'grid',expanded:false};
@@ -565,22 +565,10 @@ function b64(s){var bytes=new TextEncoder().encode(s),bin='';bytes.forEach(funct
 function unb64(s){var bin=atob(s),bytes=Uint8Array.from(bin,function(c){return c.charCodeAt(0)});return new TextDecoder().decode(bytes)}
 function headers(){return {Authorization:'Bearer '+token(),Accept:'application/vnd.github+json','Content-Type':'application/json'}}
 function parseData(d){if(Array.isArray(d))return {list:d,updatedAt:0};if(d&&Array.isArray(d.resources))return {list:d.resources,updatedAt:+d.updatedAt||0};return null}
-async function loadRemote(){
-var data=null;
-if(token()){try{var r=await fetch(API+'?ref=main&t='+Date.now(),{headers:headers(),cache:'no-store'});if(r.ok){var j=await r.json();data=JSON.parse(unb64(j.content))}}catch(e){}}
-if(!data){try{var r2=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(r2.ok)data=await r2.json()}catch(e){}}
-if(!data){status(token()?'读取 data.json 失败，使用本地数据':'未填 Token，使用本地数据');return 'failed'}
-var p=parseData(data);
-if(!p||!p.list.every(function(x){return x&&x.name&&x.url})){status('data.json 格式不对，使用本地数据');return 'failed'}
-var onlyExamples=resources.length>0&&resources.every(function(x){return String(x.id).indexOf('ex')===0});
-if(!isDirty()&&(p.updatedAt>localTs()||(localTs()===0&&onlyExamples))){
-resources=p.list;
-try{localStorage.setItem(LS_KEY,JSON.stringify(resources));localStorage.setItem(TS_KEY,String(p.updatedAt))}catch(e){}
-setDirty(false);render();status('已从 data.json 读取 '+resources.length+' 条资源');return 'adopted'}
-status(token()?'已连接 GitHub，本地数据为最新':'未填 Token，使用本地数据');return 'kept'}
+async function loadRemote(){   var data=null;   try{var r2=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(r2.ok)data=await r2.json()}catch(e){}   if(!data){status('读取 data.json 失败，请检查网络后刷新');notify('读取 data.json 失败');return'failed'}   var p=parseData(data);   if(!p||!Array.isArray(p.list)||!p.list.every(function(x){return x&&x.name&&x.url})){status('data.json 格式不对');return'failed'}   remoteBase=cloneList(p.list);remoteLoaded=true;   resources=applyOverlay(cloneList(p.list));   try{localStorage.removeItem(LS_KEY);localStorage.setItem(TS_KEY,String(p.updatedAt||Date.now()))}catch(e){}   render();   status('已从 data.json 读取 '+p.list.length+' 条资源'+(resources.length!==p.list.length?'（含本地增删改后 '+resources.length+' 条）':''));   return'adopted'; }
 function schedule(){if(!token()){status('未填 Token，仅保存在本地');return}status('等待同步到 GitHub…');clearTimeout(timer);timer=setTimeout(syncNow,700)}
 async function syncNow(){
-if(!token())return;if(syncing){queued=true;return}syncing=true;status('正在同步到 GitHub…');
+if(!token()||!remoteLoaded)return;if(syncing){queued=true;return}syncing=true;status('正在同步到 GitHub…');
 try{
 for(var attempt=0;attempt<2;attempt++){
 var sha=null;
@@ -589,7 +577,7 @@ if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error('读取 
 var payload=JSON.stringify({resources:resources,updatedAt:pendingTs||localTs()||Date.now()},null,2)+String.fromCharCode(10);
 var body={message:'同步资源数据到 data.json',content:b64(payload),branch:'main'};if(sha)body.sha=sha;
 var r=await fetch(API,{method:'PUT',headers:headers(),body:JSON.stringify(body)});
-if(r.ok){setDirty(false);status('已同步到 GitHub ✓ '+new Date().toLocaleTimeString());notify('已同步到 GitHub');break}
+if(r.ok){remoteBase=cloneList(resources);try{localStorage.removeItem(OVERLAY_KEY);localStorage.removeItem(LS_KEY)}catch(e){}setDirty(false);status('已同步到 GitHub ✓ '+new Date().toLocaleTimeString());notify('已同步到 GitHub');break}
 if((r.status===409||r.status===422)&&attempt===0)continue;
 throw new Error((r.status===401||r.status===403)?'Token 无效或没有 Contents 写入权限':'同步失败（'+r.status+'）');
 }
@@ -604,13 +592,13 @@ function closeModal(){modal.style.display='none'}
 function openToken(){document.getElementById('ghTokenInput').value=token();modal.style.display='flex';document.getElementById('ghTokenInput').focus()}
 modal.addEventListener('click',function(e){if(e.target===modal)closeModal()});
 document.getElementById('ghTokenCancel').onclick=closeModal;
-document.getElementById('ghTokenClear').onclick=function(){try{localStorage.removeItem(TOKEN_KEY)}catch(e){}closeModal();status('已清除 Token，使用本地数据');notify('已清除 GitHub Token')};
+document.getElementById('ghTokenClear').onclick=function(){try{localStorage.removeItem(TOKEN_KEY)}catch(e){}closeModal();status('已清除 Token，本地修改保存在本浏览器');notify('已清除 GitHub Token')};
 document.getElementById('ghTokenSave').onclick=function(){var v=document.getElementById('ghTokenInput').value.trim();if(!v){notify('请先填入 Token');return}try{localStorage.setItem(TOKEN_KEY,v)}catch(e){}closeModal();status('Token 已保存，正在同步…');loadRemote().then(function(r){if(r==='kept'){pendingTs=localTs()||Date.now();setDirty(true);syncNow()}})};
 var drop=document.getElementById('dataDrop');
 if(drop){var btn=document.createElement('button');btn.type='button';btn.id='ghTokenBtn';btn.onclick=openToken;drop.appendChild(btn);var st=document.createElement('div');st.id='ghSyncStatus';st.style.cssText='padding:6px 12px;font-size:12px;opacity:.75;max-width:280px;line-height:1.5';drop.appendChild(st)}
 var origSave=save;
-save=function(){try{origSave()}catch(e){}try{localStorage.setItem(LS_KEY,JSON.stringify(resources))}catch(e){}pendingTs=Date.now();try{localStorage.setItem(TS_KEY,String(pendingTs))}catch(e){}setDirty(true);schedule()};
-status(token()?'已设置 Token，修改后自动同步':'未填 Token，使用本地数据');
+save=function(){try{origSave()}catch(e){}try{localStorage.removeItem(LS_KEY)}catch(e){}pendingTs=Date.now();try{localStorage.setItem(TS_KEY,String(pendingTs))}catch(e){}setDirty(true);schedule()};
+status(token()?'已设置 Token，修改后自动同步':'未填 Token，本地修改保存在本浏览器');
 loadRemote();
 })();
 </script>
