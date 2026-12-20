@@ -1,27 +1,6 @@
 {
   "resources": [
     {
-      "id": "ex3",
-      "name": "星际穿越",
-      "category": "电影",
-      "tags": [
-        "科幻",
-        "经典"
-      ],
-      "platform": "网页",
-      "language": "英语",
-      "localized": "已汉化",
-      "version": "4K版",
-      "cover": "https://picsum.photos/seed/interstellar/640/400",
-      "url": "https://example.com/interstellar",
-      "code": "",
-      "rating": 4.5,
-      "note": "诺兰导演，虫洞与时间的浪漫。",
-      "createdAt": "2026-12-12",
-      "source": "影单整理",
-      "favorite": false
-    },
-    {
       "id": "ex5",
       "name": "艾尔登法环",
       "category": "游戏",
@@ -106,5 +85,5 @@
       "favorite": false
     }
   ],
-  "updatedAt": 1797784072554
+  "updatedAt": 1797784074193
 }
