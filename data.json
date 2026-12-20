@@ -1,47 +1,4 @@
 {
-  "resources": [
-    {
-      "id": "ex6",
-      "name": "鬼灭之刃 漫画",
-      "category": "漫画",
-      "tags": [
-        "热血",
-        "少年"
-      ],
-      "platform": "iOS",
-      "language": "日语",
-      "localized": "已汉化",
-      "version": "全205话",
-      "cover": "https://picsum.photos/seed/kimetsu/640/400",
-      "url": "https://example.com/kimetsu",
-      "code": "gm22",
-      "rating": 4,
-      "note": "炭治郎与祢豆子的兄妹羁绊。",
-      "createdAt": "2026-12-05",
-      "source": "漫画站",
-      "favorite": false
-    },
-    {
-      "id": "ex8",
-      "name": "Python 入门到精通课程",
-      "category": "课程",
-      "tags": [
-        "编程",
-        "教程"
-      ],
-      "platform": "PC",
-      "language": "中文",
-      "localized": "无需汉化",
-      "version": "2026版",
-      "cover": "https://picsum.photos/seed/python/640/400",
-      "url": "https://example.com/python",
-      "code": "py66",
-      "rating": 4,
-      "note": "跟着学做小项目，适合零基础。",
-      "createdAt": "2026-11-28",
-      "source": "公开课",
-      "favorite": false
-    }
-  ],
-  "updatedAt": 1797784077760
+  "resources": [],
+  "updatedAt": 1797784081129
 }
