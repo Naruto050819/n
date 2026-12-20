@@ -5,161 +5,295 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Naruto ACG 资源站</title>
 <meta name="description" content="Naruto 的 ACG 资源站：动画、漫画、游戏、音乐与小说资源整理">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍥</text></svg>">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch(e){}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%230091ea'/><text x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>N</text></svg>">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light';var w=localStorage.getItem('customWallpaper');if(w)document.documentElement.style.setProperty('--wallpaper','url("'+w+'")')}catch(e){}</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--blue:#0091ea;--blue2:#00b0f0;--sky:#e6f5fd;--ink:#2b2b2b;--muted:#6b7280;--faint:#9ca3af;--line:#e7edf2;--soft:#f7fafc;--card:#fff;--bg:#fff;--shadow:0 6px 24px rgba(0,80,130,.08);--pink:#ff6b9d}
-html[data-theme=dark]{--blue:#38bdf8;--blue2:#0ea5e9;--sky:#0c2a3d;--ink:#e8f2f8;--muted:#a7b8c4;--faint:#7d93a5;--line:#243746;--soft:#13222f;--card:#162633;--bg:#0e1a24;--shadow:0 6px 24px rgba(0,0,0,.35)}
-body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 14px}
+:root{--blue:#0091ea;--blue2:#00b0f0;--sky:#e6f5fd;--ink:#2b2b2b;--muted:#6b7280;--faint:#9ca3af;--line:#e5edf3;--bg:#ffffff;--card:#ffffff;--soft:#f4f9fc;--shadow:0 8px 28px rgba(0,80,130,.10)}
+html[data-theme=dark]{--blue:#38bdf8;--blue2:#0ea5e9;--sky:#0c2a3d;--ink:#e8f2f8;--muted:#a7b8c4;--faint:#71879a;--line:#1c3647;--bg:#0b1620;--card:#101f2c;--soft:#142838;--shadow:0 8px 28px rgba(0,0,0,.35)}
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background-color:var(--bg);background-image:var(--wallpaper,none);background-size:cover;background-position:center;background-attachment:fixed;background-repeat:no-repeat;color:var(--ink);min-height:100vh}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;transition:.18s}
 button:hover{border-color:var(--blue);color:var(--blue);background:var(--sky)}
 a{color:inherit;text-decoration:none}input,select,textarea{font:inherit;color:var(--ink)}
-.topbar{position:fixed;inset:0 0 auto 0;height:64px;z-index:80;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 22px}
-.burger{display:none;width:40px;height:40px;padding:0;font-size:19px}
+.topbar{position:fixed;inset:0 0 auto 0;height:64px;z-index:80;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 22px}
+.burger{display:none;height:40px;padding:0 14px;font-size:14px}
 .logo{display:flex;align-items:center;gap:10px;white-space:nowrap;cursor:pointer}
-.logo .mark{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--blue2),#7dd3fc);display:grid;place-items:center;font-size:21px}
+.logo .mark{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--blue2),var(--blue));display:grid;place-items:center;color:#fff;font-size:20px;font-weight:800}
 .logo b{font-size:19px}.logo b span{color:var(--blue)}
 .logo small{display:block;font-size:11px;color:var(--muted);line-height:1.2}
-.search{margin-left:auto;display:flex;align-items:center;gap:7px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:8px 16px;width:min(340px,38vw)}
+.search{margin-left:auto;display:flex;align-items:center;gap:7px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:9px 16px;width:min(430px,38vw)}
 .search:focus-within{border-color:var(--blue);background:var(--card);box-shadow:0 0 0 3px var(--sky)}
 .search input{border:0;outline:0;background:none;width:100%;font-size:14px}
-.iconbtn{width:40px;height:40px;padding:0;font-size:17px;flex:none;border-radius:50%}
-.addbtn{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700;padding:9px 20px;border-radius:999px;white-space:nowrap}
+.themebtn{height:40px;padding:0 16px;flex:none;font-size:14px}
+.addbtn{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700;padding:9px 20px;flex:none}
 .addbtn:hover{background:var(--blue2);color:#fff}
-.me{display:flex;align-items:center;gap:9px;flex:none}.me .nm{font-size:14px;font-weight:700;line-height:1.25}.me small{display:block;color:var(--muted);font-weight:400;font-size:12px}
-.avatar{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(135deg,#f59e0b,#ff6b9d)}
-.layout{max-width:1400px;margin:0 auto;padding:88px 22px 60px;display:grid;grid-template-columns:236px minmax(0,1fr);gap:24px;align-items:start}
-.sidebar{position:sticky;top:88px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 14px;box-shadow:var(--shadow)}
+.me{display:flex;align-items:center;gap:9px;flex:none}.me .nm{font-size:14px;font-weight:700;line-height:1.2}.me .id{font-size:12px;color:var(--muted)}
+.avatar{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px;background-color:var(--blue);background-image:linear-gradient(135deg,var(--blue2),var(--blue));background-size:cover;background-position:center;cursor:pointer;overflow:hidden}
+.avatar.has-img{background-image:none}
+.layout{max-width:1400px;margin:0 auto;padding:88px 22px 60px;display:grid;grid-template-columns:236px 1fr;gap:22px;align-items:start}
+.sidebar{position:sticky;top:88px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 16px;box-shadow:var(--shadow)}
 .side-user{text-align:center;padding:6px 4px 16px;border-bottom:1px solid var(--line);margin-bottom:14px}
 .side-user .avatar{width:72px;height:72px;font-size:28px;margin:0 auto 10px}
 .side-user h2{font-size:18px}.side-user p{font-size:13px;color:var(--muted)}
-.stats{display:flex;justify-content:center;gap:26px;margin-top:12px}.stats b{display:block;font-size:17px}.stats span{font-size:12px;color:var(--muted)}
-.side-h{font-size:12px;color:var(--faint);letter-spacing:.12em;padding:8px 12px 6px}
-.nav-item{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;text-align:left;padding:10px 12px;border-radius:12px;font-size:15px}
-.nav-item:hover{background:var(--sky);color:var(--blue)}
-.nav-item.on{background:var(--sky);color:var(--blue);font-weight:700}
-.nav-item .cnt{margin-left:auto;font-size:12px;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:0 8px}
-.hero{background:linear-gradient(120deg,var(--sky),var(--card));border:1px solid var(--line);border-radius:20px;padding:30px 32px;margin-bottom:20px;box-shadow:var(--shadow)}
-.hero h1{font-size:30px;line-height:1.3}.hero h1 span{color:var(--blue)}
-.hero p{color:var(--muted);margin-top:8px;max-width:640px}
-.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
-.chip{border-radius:999px;padding:6px 16px;font-size:14px}.chip.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
-.toolbar{display:flex;align-items:center;gap:10px;margin:4px 2px 16px;flex-wrap:wrap}
-.toolbar h2{font-size:20px;margin-right:auto}
-.toolbar select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
-.card:hover{border-color:var(--blue2)}
-.card-top{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
-.cat{color:var(--blue);background:var(--sky);border-radius:999px;padding:2px 11px;font-weight:700;font-size:13px}
-.card h3{font-size:18px;line-height:1.45;word-break:break-word}
-.card .desc{color:var(--muted);font-size:14px;word-break:break-word;white-space:pre-wrap}
-.tags{display:flex;flex-wrap:wrap;gap:7px}.tag{font-size:12px;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
-.card-foot{margin-top:auto;display:flex;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
-.card-foot .sp{flex:1}.mini{padding:4px 11px;font-size:13px;border-radius:999px}.mini.liked{color:var(--pink);border-color:var(--pink)}
-.openlink{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}.openlink:hover{background:var(--blue2);color:#fff}
-.empty{background:var(--card);border:1px dashed var(--line);border-radius:20px;padding:64px 24px;text-align:center;color:var(--muted)}
-.empty .big{font-size:46px;margin-bottom:12px}.empty h3{color:var(--ink);margin-bottom:8px}
-footer{text-align:center;color:var(--faint);font-size:13px;padding:26px 16px 40px}
-.overlay{position:fixed;inset:0;background:rgba(10,30,45,.45);z-index:100;display:none;place-items:center;padding:18px}
-.overlay.show{display:grid}
-.modal{background:var(--card);border-radius:20px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:26px;box-shadow:var(--shadow)}
-.modal h2{font-size:20px;margin-bottom:18px;display:flex;align-items:center}.modal h2 button{margin-left:auto;border:0;background:none;font-size:20px;padding:2px 8px}
-.field{margin-bottom:15px}.field label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
-.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:10px 13px;outline:0}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);background:var(--card)}
-.field textarea{min-height:110px;resize:vertical}
-.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
-.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);background:#123;color:#fff;padding:11px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:120;font-size:14px}
-.toast.show{opacity:1;transform:translateX(-50%)}
-@media(max-width:900px){.layout{grid-template-columns:1fr;padding:80px 14px 44px}.sidebar{position:fixed;left:14px;top:76px;width:250px;z-index:90;display:none}.sidebar.open{display:block}.burger{display:block}.me .nm,.logo small{display:none}.hero{padding:24px 20px}.hero h1{font-size:24px}.addbtn{padding:8px 14px}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:14px 0 4px}
+.stats b{display:block;font-size:17px}.stats span{font-size:12px;color:var(--muted)}
+.customize{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.customize h3{font-size:13px;color:var(--muted);font-weight:600;margin:0 4px 10px}
+.customize .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.customize button{padding:8px 6px;font-size:13px;border-radius:12px}
+.customize p{font-size:12px;color:var(--faint);line-height:1.6;margin:10px 4px 0}
+.nav{display:grid;gap:4px;margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.nav button{border:0;background:none;text-align:left;padding:11px 14px;border-radius:12px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.nav button:hover{background:var(--soft);color:var(--ink)}
+.nav button.on{background:var(--sky);color:var(--blue);font-weight:700}
+.nav .cnt{font-size:12px;color:var(--faint);font-weight:400}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 28px;box-shadow:var(--shadow);display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hero h1{font-size:26px;margin-bottom:8px}.hero h1 span{color:var(--blue)}
+.hero p{color:var(--muted);font-size:14px;line-height:1.7;max-width:640px}
+.hero .who{display:flex;align-items:center;gap:14px}.hero .avatar{width:62px;height:62px;font-size:24px}
+.hero .who b{font-size:17px}.hero .who small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin:28px 2px 14px;flex-wrap:wrap}
+.sec-head h2{font-size:20px}.sec-head span{color:var(--muted);font-size:13px}
+.sec-head select{margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);transition:.2s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-3px);border-color:var(--blue2)}
+.cover{height:150px;position:relative;display:grid;place-items:center;color:#fff;font-size:30px;font-weight:800;letter-spacing:1px;overflow:hidden}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover .tag{position:absolute;left:12px;top:12px;z-index:2;background:rgba(255,255,255,.92);color:var(--blue);font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;letter-spacing:0}
+.card-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card-body h3{font-size:16px;line-height:1.45}
+.card-body p{font-size:13px;color:var(--muted);line-height:1.65;flex:1}
+.meta{display:flex;gap:12px;font-size:12px;color:var(--faint);flex-wrap:wrap}
+.card-foot{display:flex;gap:8px;margin-top:4px}
+.card-foot .go{flex:1;text-align:center;background:var(--blue);color:#fff;font-weight:700;padding:9px;border-radius:999px;font-size:14px}
+.card-foot .go:hover{background:var(--blue2)}
+.card-foot button{padding:8px 14px;font-size:13px}
+.card-foot button.faved{background:var(--sky);border-color:var(--blue);color:var(--blue);font-weight:700}
+.empty{grid-column:1/-1;text-align:center;padding:64px 20px;background:var(--card);border:1px dashed var(--line);border-radius:20px;color:var(--muted)}
+.empty h3{color:var(--ink);margin-bottom:8px;font-size:18px}
+.empty button{margin-top:16px}
+footer{text-align:center;color:var(--faint);font-size:13px;padding:26px 16px 40px;line-height:1.9}
+.overlay{position:fixed;inset:0;background:rgba(8,30,45,.45);z-index:100;display:none;place-items:center;padding:18px}
+.overlay.open{display:grid}
+.modal{background:var(--card);border-radius:20px;width:min(520px,100%);max-height:92vh;overflow:auto;padding:26px;box-shadow:var(--shadow)}
+.modal h2{font-size:20px;margin-bottom:6px}.modal .sub{color:var(--muted);font-size:13px;margin-bottom:18px;line-height:1.6}
+.field{margin-bottom:14px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:11px 13px;font-size:14px;outline:0}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);background:var(--card);box-shadow:0 0 0 3px var(--sky)}
+.field textarea{resize:vertical;min-height:76px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.modal-actions .primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700;padding:10px 24px}
+.modal-actions .primary:hover{background:var(--blue2);color:#fff}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#12364d;color:#fff;padding:12px 22px;border-radius:999px;font-size:14px;z-index:200;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.scrim{display:none}
+@media(max-width:900px){.layout{grid-template-columns:1fr;padding:80px 14px 44px}.burger{display:block}.me .txt{display:none}.search{width:auto;flex:1}.logo small{display:none}.sidebar{position:fixed;left:0;top:64px;bottom:0;width:264px;z-index:90;border-radius:0;overflow:auto;transform:translateX(-105%);transition:.25s}.sidebar.open{transform:none}.scrim{display:none;position:fixed;inset:64px 0 0;background:rgba(8,30,45,.4);z-index:85}.scrim.open{display:block}.hero{padding:22px}.addbtn{padding:9px 14px}}
+@media(max-width:520px){.logo b{display:none}.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header class="topbar">
-<button class="burger" id="burger" aria-label="菜单">☰</button>
-<div class="logo" id="logo"><span class="mark">🍥</span><span><b>Naruto <span>ACG</span> 资源站</b><small>动画 · 漫画 · 游戏 · 音乐 · 小说</small></span></div>
-<label class="search">🔍<input id="q" placeholder="搜索资源、标签…"></label>
-<button class="iconbtn" id="themeBtn" title="深浅色切换" aria-label="深浅色切换">🌙</button>
-<button class="addbtn" id="addBtn">＋ 添加资源</button>
-<div class="me"><span class="avatar">N</span><span class="nm">Naruto050819<small>站长</small></span></div>
+  <button class="burger" id="burger" aria-label="打开菜单">菜单</button>
+  <div class="logo" id="logoHome"><span class="mark">N</span><span><b>Naruto <span>ACG</span></b><small>资源站</small></span></div>
+  <label class="search"><input id="q" type="search" placeholder="搜索资源名称、简介或分类" aria-label="搜索资源"></label>
+  <button class="themebtn" id="themeBtn">深色</button>
+  <button class="addbtn" id="addBtn">+ 发布资源</button>
+  <div class="me"><div class="avatar" data-avatar title="点击更换头像">N</div><div class="txt"><div class="nm">Naruto</div><div class="id">@Naruto050819</div></div></div>
 </header>
+<div class="scrim" id="scrim"></div>
 <div class="layout">
-<aside class="sidebar" id="sidebar">
-<div class="side-user"><span class="avatar">N</span><h2>Naruto050819</h2><p>把喜欢的 ACG 资源整理在这里。</p><div class="stats"><div><b id="statTotal">0</b><span>资源</span></div><div><b id="statCats">0</b><span>分类</span></div><div><b id="statFav">0</b><span>收藏</span></div></div></div>
-<div class="side-h">资源分类</div>
-<nav id="sideNav"></nav>
-<div class="side-h">我的</div>
-<nav><button class="nav-item" data-view="fav">⭐ 我的收藏<span class="cnt" id="favCnt">0</span></button></nav>
-</aside>
-<main>
-<section class="hero"><h1>欢迎来到 <span>Naruto ACG 资源站</span> 🍥</h1><p>这里只收录我自己整理的动画、漫画、游戏、音乐和小说资源。点「添加资源」即可新增，内容保存在本机浏览器中。</p><div class="chips" id="chips"></div></section>
-<div class="toolbar"><h2 id="listTitle">全部资源</h2><label>排序 <select id="sort"><option value="new">最新添加</option><option value="old">最早添加</option><option value="fav">收藏优先</option></select></label></div>
-<div class="grid" id="grid"></div>
-<div class="empty" id="empty" hidden><div class="big">📦</div><h3 id="emptyTitle">还没有资源</h3><p id="emptyText">这里只会显示你自己添加的资源。</p><p style="margin-top:16px"><button class="addbtn" id="emptyAdd">＋ 添加第一条资源</button></p></div>
-</main>
+  <aside class="sidebar" id="sidebar">
+    <div class="side-user">
+      <div class="avatar" data-avatar title="点击更换头像">N</div>
+      <h2>Naruto</h2><p>@Naruto050819</p>
+      <div class="stats"><div><b id="stTotal">0</b><span>资源</span></div><div><b id="stFav">0</b><span>收藏</span></div><div><b id="stCat">0</b><span>分类</span></div></div>
+    </div>
+    <section class="customize">
+      <h3>个性化</h3>
+      <div class="grid">
+        <button id="avatarBtn" type="button">更换头像</button>
+        <button id="wallBtn" type="button">更换背景</button>
+        <button id="avatarReset" type="button">恢复默认头像</button>
+        <button id="wallReset" type="button">恢复默认背景</button>
+      </div>
+      <p>头像与背景图片仅保存在本机浏览器中，刷新后保留。</p>
+      <input id="avatarFile" type="file" accept="image/*" hidden>
+      <input id="wallFile" type="file" accept="image/*" hidden>
+    </section>
+    <nav class="nav" id="sideNav"></nav>
+  </aside>
+  <main>
+    <section class="hero">
+      <div><h1>欢迎来到 <span>Naruto ACG 资源站</span></h1><p>这里整理动画、漫画、游戏、音乐与小说等资源。可以用顶部搜索框查找，也可以从左侧边栏按分类浏览；喜欢的资源点收藏，下次打开还在。</p></div>
+      <div class="who"><div class="avatar" data-avatar title="点击更换头像">N</div><div><b>Naruto</b><small>站长 · 资源整理中</small></div></div>
+    </section>
+    <div class="sec-head"><h2 id="secTitle">全部资源</h2><span id="secCount"></span>
+      <select id="sort" aria-label="排序方式"><option value="new">最新发布</option><option value="old">最早发布</option><option value="name">按名称</option></select>
+    </div>
+    <section class="grid" id="grid"></section>
+  </main>
 </div>
-<footer>Naruto ACG 资源站 · 资源由站长自行整理</footer>
-<div class="overlay" id="overlay"><div class="modal" role="dialog" aria-modal="true"><h2>添加资源<button id="closeModal" aria-label="关闭">✕</button></h2>
-<form id="form">
-<div class="field"><label for="fTitle">标题 *</label><input id="fTitle" required maxlength="120" placeholder="例如：某部动画 / 漫画 / 游戏名称"></div>
-<div class="field"><label for="fCat">分类</label><select id="fCat"></select></div>
-<div class="field"><label for="fDesc">简介</label><textarea id="fDesc" maxlength="2000" placeholder="简单介绍一下这个资源…"></textarea></div>
-<div class="field"><label for="fLink">资源链接</label><input id="fLink" type="url" placeholder="https://…（可选）"></div>
-<div class="field"><label for="fTags">标签</label><input id="fTags" placeholder="用空格或逗号分隔，如：热血 完结 高清"></div>
-<div class="modal-foot"><button type="button" id="cancelBtn">取消</button><button type="submit" class="addbtn">保存资源</button></div>
-</form></div></div>
+<footer>Naruto ACG 资源站 · 资源仅供学习交流，请支持正版<br>© 2026 Naruto050819</footer>
+<div class="overlay" id="overlay">
+  <form class="modal" id="form">
+    <h2>发布资源</h2><p class="sub">填写后会保存在本机浏览器中，刷新页面不会丢失。</p>
+    <div class="field"><label for="fTitle">资源名称 *</label><input id="fTitle" required maxlength="80" placeholder="例如：某动画 第一季"></div>
+    <div class="field"><label for="fCat">分类</label><select id="fCat"></select></div>
+    <div class="field"><label for="fUrl">链接 *</label><input id="fUrl" required type="url" placeholder="https://"></div>
+    <div class="field"><label for="fCover">封面图链接（可选）</label><input id="fCover" type="url" placeholder="https://.../cover.jpg"></div>
+    <div class="field"><label for="fDesc">简介</label><textarea id="fDesc" maxlength="300" placeholder="简单介绍一下这个资源"></textarea></div>
+    <div class="modal-actions"><button type="button" id="cancelBtn">取消</button><button class="primary" type="submit">发布</button></div>
+  </form>
+</div>
 <div class="toast" id="toast"></div>
 <script>
-const CATS=[['all','全部资源','🏠'],['anime','动画','📺'],['manga','漫画','📚'],['game','游戏','🎮'],['music','音乐','🎵'],['novel','小说','📖'],['other','其他','✨']];
-const catName=c=>(CATS.find(x=>x[0]===c)||CATS[6])[1];
-const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-function load(){
- try{const r=JSON.parse(localStorage.getItem('acg_resources_v1'));if(Array.isArray(r))return r}catch(e){}
- try{const old=JSON.parse(localStorage.getItem('posts_v2'))||[];
-  const mine=old.filter(p=>p&&p.author==='Naruto050819'&&Number(p.id)>1e12).map(p=>({id:p.id,title:p.title||'',cat:['anime','manga','game','music','novel'].includes(p.cat)?p.cat:'other',desc:p.body||'',link:'',tags:p.tags||[],fav:!!p.liked,time:p.time||Date.now()}));
-  localStorage.setItem('acg_resources_v1',JSON.stringify(mine));return mine}catch(e){return[]}
+const CATS=[{id:'all',name:'全部资源'},{id:'anime',name:'动画'},{id:'manga',name:'漫画'},{id:'game',name:'游戏'},{id:'music',name:'音乐'},{id:'novel',name:'小说'},{id:'other',name:'其他'}];
+const CATNAME=Object.fromEntries(CATS.map(c=>[c.id,c.name]));
+const GRAD={anime:'linear-gradient(135deg,#00b0f0,#0077c8)',manga:'linear-gradient(135deg,#38bdf8,#2563eb)',game:'linear-gradient(135deg,#0ea5e9,#0369a1)',music:'linear-gradient(135deg,#22d3ee,#0284c7)',novel:'linear-gradient(135deg,#60a5fa,#1d4ed8)',other:'linear-gradient(135deg,#7dd3fc,#0091ea)'};
+const SEED=[
+ {id:'s1',title:'示例资源：把你的第一个资源发布到这里',cat:'anime',url:'https://github.com/Naruto050819/n',cover:'',desc:'这是一张示例卡片。点右上角「发布资源」，填上名称、分类和链接，就会生成你自己的资源卡片，并保存在本机浏览器里。',date:'2026-12-20'},
+ {id:'s2',title:'示例：漫画资源卡片',cat:'manga',url:'https://github.com/Naruto050819/n',cover:'',desc:'没有封面图时，卡片会自动用蓝白渐变加分类名作封面；填了封面图链接就会显示图片。',date:'2026-12-20'},
+ {id:'s3',title:'示例：游戏资源卡片',cat:'game',url:'https://github.com/Naruto050819/n',cover:'',desc:'左侧边栏可以按分类筛选，顶部搜索框可以按名称或简介搜索，卡片右下角可以收藏。',date:'2026-12-20'}
+];
+const $=s=>document.querySelector(s);
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let items=load('resources',null);if(!Array.isArray(items)){items=SEED;save('resources',items)}
+let favs=new Set(load('favs',[]));
+let cur='all';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastTimer;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
+function applyAvatar(){
+  let data=null;try{data=localStorage.getItem('customAvatar')}catch(e){}
+  document.querySelectorAll('[data-avatar]').forEach(el=>{
+    if(data){el.classList.add('has-img');el.style.backgroundImage='url("'+data+'")';el.textContent=''}
+    else{el.classList.remove('has-img');el.style.backgroundImage='';el.textContent='N'}
+  });
 }
-let items=load(),view='all',query='';
-const $=id=>document.getElementById(id);
-const save=()=>{try{localStorage.setItem('acg_resources_v1',JSON.stringify(items))}catch(e){}};
-let toastTimer;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200)}
-function fmt(t){const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function applyWallpaper(){
+  let data=null;try{data=localStorage.getItem('customWallpaper')}catch(e){}
+  if(data)document.documentElement.style.setProperty('--wallpaper','url("'+data+'")');
+  else document.documentElement.style.removeProperty('--wallpaper');
+}
+function imageToDataURL(file,maxSize,quality){
+  return new Promise((resolve,reject)=>{
+    if(!file||!file.type.startsWith('image/')){reject(new Error('请选择图片文件'));return}
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error('图片读取失败'));
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error('图片读取失败'));
+      img.onload=()=>{
+        const scale=Math.min(1,maxSize/Math.max(img.naturalWidth,img.naturalHeight));
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+        canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+        resolve(canvas.toDataURL('image/jpeg',quality));
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+async function handleImage(file,key,maxSize,quality,apply,okMsg){
+  if(!file)return;
+  try{
+    const data=await imageToDataURL(file,maxSize,quality);
+    localStorage.setItem(key,data);
+    apply();toast(okMsg);
+  }catch(e){
+    toast(e&&e.name==='QuotaExceededError'?'图片过大，浏览器存储空间不足，请换一张较小的图片':(e.message||'设置失败，请换一张图片试试'));
+  }
+}
+function bindCustomization(){
+  const avatarFile=$('#avatarFile'),wallFile=$('#wallFile');
+  $('#avatarBtn').onclick=()=>avatarFile.click();
+  document.querySelectorAll('[data-avatar]').forEach(el=>el.onclick=()=>avatarFile.click());
+  $('#wallBtn').onclick=()=>wallFile.click();
+  avatarFile.onchange=()=>{handleImage(avatarFile.files[0],'customAvatar',512,.88,applyAvatar,'头像已更新');avatarFile.value=''};
+  wallFile.onchange=()=>{handleImage(wallFile.files[0],'customWallpaper',1920,.85,applyWallpaper,'背景已更新');wallFile.value=''};
+  $('#avatarReset').onclick=()=>{try{localStorage.removeItem('customAvatar')}catch(e){}applyAvatar();toast('已恢复默认头像')};
+  $('#wallReset').onclick=()=>{try{localStorage.removeItem('customWallpaper')}catch(e){}applyWallpaper();toast('已恢复默认背景')};
+}
+function renderNav(){
+  const counts={all:items.length};CATS.slice(1).forEach(c=>counts[c.id]=items.filter(i=>i.cat===c.id).length);
+  $('#sideNav').innerHTML=CATS.map(c=>'<button data-cat="'+c.id+'" class="'+(cur===c.id?'on':'')+'"><span>'+c.name+'</span><span class="cnt">'+counts[c.id]+'</span></button>').join('')
+    +'<button data-cat="fav" class="'+(cur==='fav'?'on':'')+'"><span>我的收藏</span><span class="cnt">'+favs.size+'</span></button>';
+  document.querySelectorAll('#sideNav button').forEach(b=>b.onclick=()=>{cur=b.dataset.cat;closeSidebar();render()});
+  $('#stTotal').textContent=items.length;$('#stFav').textContent=favs.size;
+  $('#stCat').textContent=new Set(items.map(i=>i.cat)).size;
+}
+function visible(){
+  const q=$('#q').value.trim().toLowerCase();
+  let list=items.filter(i=>cur==='all'||(cur==='fav'?favs.has(i.id):i.cat===cur));
+  if(q)list=list.filter(i=>(i.title+' '+i.desc+' '+(CATNAME[i.cat]||'')).toLowerCase().includes(q));
+  const s=$('#sort').value;
+  list=[...list].sort((a,b)=>s==='name'?a.title.localeCompare(b.title,'zh'):s==='old'?String(a.date).localeCompare(String(b.date)):String(b.date).localeCompare(String(a.date)));
+  return list;
+}
 function render(){
- $('sideNav').innerHTML=CATS.map(([k,n,ic])=>`<button class="nav-item ${view===k?'on':''}" data-view="${k}">${ic} ${n}<span class="cnt">${k==='all'?items.length:items.filter(i=>i.cat===k).length}</span></button>`).join('');
- document.querySelector('[data-view=fav]').classList.toggle('on',view==='fav');
- $('chips').innerHTML=CATS.map(([k,n,ic])=>`<button class="chip ${view===k?'on':''}" data-view="${k}">${ic} ${n}</button>`).join('');
- const favs=items.filter(i=>i.fav).length;
- $('statTotal').textContent=items.length;$('statFav').textContent=favs;$('favCnt').textContent=favs;
- $('statCats').textContent=new Set(items.map(i=>i.cat)).size;
- $('listTitle').textContent=view==='fav'?'我的收藏':catName(view);
- let list=items.filter(i=>(view==='all'||(view==='fav'?i.fav:i.cat===view))&&(!query||(i.title+' '+i.desc+' '+(i.tags||[]).join(' ')).toLowerCase().includes(query)));
- const s=$('sort').value;list.sort((a,b)=>s==='old'?a.time-b.time:s==='fav'?(b.fav-a.fav)||(b.time-a.time):b.time-a.time);
- $('grid').innerHTML=list.map(i=>`<article class="card"><div class="card-top"><span class="cat">${catName(i.cat)}</span><span>${fmt(i.time)}</span></div><h3>${esc(i.title)}</h3>${i.desc?`<p class="desc">${esc(i.desc)}</p>`:''}${i.tags&&i.tags.length?`<div class="tags">${i.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</div>`:''}<div class="card-foot"><button class="mini ${i.fav?'liked':''}" data-fav="${i.id}">${i.fav?'★ 已收藏':'☆ 收藏'}</button><span class="sp"></span>${i.link?`<a class="mini openlink" href="${esc(i.link)}" target="_blank" rel="noopener" style="border:1px solid var(--blue);border-radius:999px;padding:4px 11px">打开资源 ↗</a>`:''}<button class="mini" data-del="${i.id}">删除</button></div></article>`).join('');
- const empty=!list.length;$('empty').hidden=!empty;$('grid').hidden=empty;
- if(empty){$('emptyTitle').textContent=query?'没有找到匹配的资源':view==='fav'?'还没有收藏的资源':'还没有资源';$('emptyText').textContent=query?'换个关键词试试。':'这里只会显示你自己添加的资源，点下方按钮添加第一条。'}
+  renderNav();
+  const list=visible();
+  $('#secTitle').textContent=cur==='fav'?'我的收藏':CATNAME[cur];
+  $('#secCount').textContent='共 '+list.length+' 个资源';
+  const grid=$('#grid');
+  if(!list.length){
+    grid.innerHTML='<div class="empty"><h3>这里还没有资源</h3><p>'+(cur==='fav'?'在资源卡片上点「收藏」，就会出现在这里。':'换个分类或搜索词试试，或者发布第一个资源。')+'</p><button id="emptyAdd">+ 发布资源</button></div>';
+    $('#emptyAdd').onclick=openModal;return;
+  }
+  grid.innerHTML=list.map(i=>{
+    const faved=favs.has(i.id);
+    const cover=i.cover?'<img src="'+esc(i.cover)+'" alt="" loading="lazy" onerror="this.remove()">':esc(CATNAME[i.cat]||'资源');
+    return '<article class="card"><div class="cover" style="background:'+(GRAD[i.cat]||GRAD.other)+'">'+cover+'<span class="tag">'+esc(CATNAME[i.cat]||'其他')+'</span></div>'
+      +'<div class="card-body"><h3>'+esc(i.title)+'</h3><p>'+esc(i.desc||'暂无简介')+'</p>'
+      +'<div class="meta"><span>'+esc(i.date||'')+'</span><span>'+esc(CATNAME[i.cat]||'其他')+'</span></div>'
+      +'<div class="card-foot"><a class="go" href="'+esc(i.url)+'" target="_blank" rel="noopener noreferrer">查看资源</a>'
+      +'<button data-fav="'+esc(i.id)+'" class="'+(faved?'faved':'')+'">'+(faved?'已收藏':'收藏')+'</button>'
+      +(String(i.id).startsWith('u')?'<button data-del="'+esc(i.id)+'">删除</button>':'')
+      +'</div></div></article>';
+  }).join('');
+  grid.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.fav;
+    if(favs.has(id)){favs.delete(id);toast('已取消收藏')}else{favs.add(id);toast('已加入收藏')}
+    save('favs',[...favs]);render();
+  });
+  grid.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    if(!confirm('确定删除这个资源吗？'))return;
+    items=items.filter(i=>i.id!==b.dataset.del);favs.delete(b.dataset.del);
+    save('resources',items);save('favs',[...favs]);render();toast('已删除');
+  });
 }
-document.addEventListener('click',e=>{
- const v=e.target.closest('[data-view]');if(v){view=v.dataset.view;$('sidebar').classList.remove('open');render();return}
- const f=e.target.closest('[data-fav]');if(f){const i=items.find(x=>String(x.id)===f.dataset.fav);if(i){i.fav=!i.fav;save();render()}return}
- const d=e.target.closest('[data-del]');if(d){if(confirm('确定删除这条资源吗？')){items=items.filter(x=>String(x.id)!==d.dataset.del);save();render();toast('已删除')}return}
+function openModal(){$('#overlay').classList.add('open');setTimeout(()=>$('#fTitle').focus(),50)}
+function closeModal(){$('#overlay').classList.remove('open');$('#form').reset()}
+function closeSidebar(){$('#sidebar').classList.remove('open');$('#scrim').classList.remove('open')}
+function syncThemeBtn(){$('#themeBtn').textContent=document.documentElement.dataset.theme==='dark'?'浅色':'深色'}
+$('#fCat').innerHTML=CATS.slice(1).map(c=>'<option value="'+c.id+'">'+c.name+'</option>').join('');
+$('#addBtn').onclick=openModal;
+$('#cancelBtn').onclick=closeModal;
+$('#overlay').addEventListener('click',e=>{if(e.target.id==='overlay')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeSidebar()}});
+$('#form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const item={id:'u'+Date.now(),title:$('#fTitle').value.trim(),cat:$('#fCat').value,url:$('#fUrl').value.trim(),cover:$('#fCover').value.trim(),desc:$('#fDesc').value.trim(),date:new Date().toISOString().slice(0,10)};
+  if(!item.title||!item.url)return;
+  items.unshift(item);save('resources',items);cur='all';$('#q').value='';
+  closeModal();render();toast('发布成功');window.scrollTo({top:0,behavior:'smooth'});
 });
-$('q').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();render()});
-$('sort').addEventListener('change',render);
-$('burger').onclick=()=>$('sidebar').classList.toggle('open');
-$('logo').onclick=()=>{view='all';query='';$('q').value='';render();scrollTo({top:0,behavior:'smooth'})};
-function themeIcon(){$('themeBtn').textContent=document.documentElement.dataset.theme==='dark'?'☀️':'🌙'}
-$('themeBtn').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}themeIcon()};themeIcon();
-$('fCat').innerHTML=CATS.slice(1).map(([k,n,ic])=>`<option value="${k}">${ic} ${n}</option>`).join('');
-const openModal=()=>{$('overlay').classList.add('show');$('fTitle').focus()};
-const closeModal=()=>$('overlay').classList.remove('show');
-$('addBtn').onclick=openModal;$('emptyAdd').onclick=openModal;$('closeModal').onclick=closeModal;$('cancelBtn').onclick=closeModal;
-$('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))closeModal()});
-$('form').addEventListener('submit',e=>{e.preventDefault();const title=$('fTitle').value.trim();if(!title)return;
- items.unshift({id:Date.now(),title,cat:$('fCat').value,desc:$('fDesc').value.trim(),link:$('fLink').value.trim(),tags:$('fTags').value.split(/[\s,，]+/).filter(Boolean).slice(0,8),fav:false,time:Date.now()});
- save();e.target.reset();closeModal();view='all';render();toast('资源已添加 🎉')});
-render();
+$('#q').addEventListener('input',render);
+$('#sort').addEventListener('change',render);
+$('#logoHome').onclick=()=>{cur='all';$('#q').value='';render();window.scrollTo({top:0,behavior:'smooth'})};
+$('#burger').onclick=()=>{$('#sidebar').classList.toggle('open');$('#scrim').classList.toggle('open')};
+$('#scrim').onclick=closeSidebar;
+$('#themeBtn').onclick=()=>{
+  const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=next;
+  try{localStorage.setItem('theme',next)}catch(e){}
+  syncThemeBtn();
+};
+applyAvatar();applyWallpaper();bindCustomization();syncThemeBtn();render();
 </script>
 </body>
 </html>
