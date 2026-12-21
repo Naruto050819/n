@@ -1141,7 +1141,7 @@ footer{border-top:1px solid var(--line);margin-top:10px;font-size:12px;color:var
   }
   if(menu){
     menu.innerHTML='';
-    var items=['动画','书籍','音乐','游戏','三次元','|','人物','超展开','小组','探索'];
+    var items=['动画','书籍','音乐','游戏','三次元','|','人物'];
     items.forEach(function(name){
       if(name==='|'){var s=document.createElement('span');s.className='nav-sep';menu.appendChild(s);return}
       var d=document.createElement('div'),b=document.createElement('button');
@@ -1152,7 +1152,6 @@ footer{border-top:1px solid var(--line);margin-top:10px;font-size:12px;color:var
         else if(name==='书籍')pickCategory('书籍');
         else if(name==='音乐')pickCategory('音乐');
         else if(name==='三次元')pickCategory('三次元');
-        else if(name==='探索'){util.classList.toggle('open')}
         else toast('暂无「'+name+'」数据，先逛逛其他分类吧');
       };
       d.appendChild(b);menu.appendChild(d);
@@ -1169,7 +1168,7 @@ footer{border-top:1px solid var(--line);margin-top:10px;font-size:12px;color:var
   }
   /* 右上角头像：与站内头像同步，点击展开工具面板（添加/换头像/换背景/主题/备份） */
   var logoImg=document.querySelector('.logo img.mark');
-  var avatar=document.createElement('img');avatar.id='navAvatar';avatar.alt='Naruto';avatar.title='Naruto';
+  var avatar=document.createElement('img');avatar.id='navAvatar';avatar.alt='Naruto';avatar.title='工具：添加资源 / 换头像 / 换背景 / 数据备份 / 主题';
   avatar.src=logoImg?logoImg.src:'icon.jpg';
   if(logoImg&&window.MutationObserver)new MutationObserver(function(){avatar.src=logoImg.src}).observe(logoImg,{attributes:true,attributeFilter:['src']});
   avatar.onclick=function(e){e.stopPropagation();util.classList.toggle('open')};
