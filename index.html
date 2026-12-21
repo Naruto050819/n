@@ -594,11 +594,11 @@ async function loadRemote(){
   if(data.index&&data.files){
     window.__catIndex=true;window.__catFiles=data.files;window.__catCounts=data.counts||{};window.__catTotal=data.total||0;
     remoteBase=[];resources=[];remoteLoaded=true;
-    status('正在读取游戏与动漫数据…');
-    await window.__loadCat('游戏');await window.__loadCat('动漫');
+    status('正在读取游戏数据…');
+    await window.__loadCat('游戏');
     try{localStorage.removeItem(LS_KEY);localStorage.setItem(TS_KEY,String(data.updatedAt||Date.now()))}catch(e){}
     render();
-    status('共 '+window.__catTotal+' 条资源，已加载游戏+动漫 '+resources.length+' 条，点其他分类自动加载');
+    status('共 '+window.__catTotal+' 条资源，已加载游戏 '+resources.length+' 条，点其他分类自动加载');
     return'adopted';
   }
   var p=parseData(data);
