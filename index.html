@@ -1814,7 +1814,7 @@ html[data-theme="dark"] .dp-ep button{background:var(--card)}
       +'<div><div class="dp-title" style="margin-top:0">'+esc(c.name||'')+'</div>'
       +(c.relation?'<div class="dp-sub">'+esc(c.relation)+'</div>':'')
       +(cv?'<div>CV：'+esc(cv)+'</div>':'')
-      +(c.id?'<p><a href="https://bgm.tv/character/'+c.id+'" target="_blank" rel="noopener">在 Bangumi 查看 ↗</a></p>':'')
+      +(c.link?'<p><a href="'+esc(c.link)+'" target="_blank" rel="noopener">查看原页面 ↗</a></p>':(c.id&&/^\d+$/.test(String(c.id))?'<p><a href="https://bgm.tv/character/'+c.id+'" target="_blank" rel="noopener">在 Bangumi 查看 ↗</a></p>':''))
       +'</div></div>'
       +'<div class="dp-sec"><h3>角色介绍</h3><div class="dp-summary">'+esc(c.summary||'暂无介绍')+'</div></div>'
       +((c.actors&&c.actors[0]&&c.actors[0].short_summary)?'<div class="dp-sec"><h3>声优介绍</h3><div class="dp-summary">'+esc(c.actors[0].short_summary)+'</div></div>':'')
@@ -1837,6 +1837,7 @@ html[data-theme="dark"] .dp-ep button{background:var(--card)}
     var r=byId(id);if(!r)return;
     curId=id;curCharIdx=null;curChars=[];
     var bgmId=/^bgm-(\d+)$/.exec(String(r.id));
+    var kunId=/^kungal-(\d+)$/.exec(String(r.id));
     var info=[['分类',r.category],['平台',r.platform],['语言',r.language],['汉化状态',r.localized],['版本号',r.version],['年份',yearOf(r)],['来源',r.source]]
       .filter(function(kv){return kv[1]}).map(function(kv){return '<dt>'+kv[0]+'</dt><dd>'+esc(kv[1])+'</dd>'}).join('');
     page.innerHTML='<div class="dp-wrap">'
@@ -1848,8 +1849,8 @@ html[data-theme="dark"] .dp-ep button{background:var(--card)}
       +'<div>'
       +'<div class="dp-sec"><h3>简介</h3>'+(r.rating?stars(r.rating):'')+'<div class="dp-summary">'+esc(r.note||'暂无简介')+'</div></div>'
       +((r.tags&&r.tags.length)?'<div class="dp-sec"><h3>标签</h3><div class="tags">'+r.tags.map(function(t){return '<button class="tag" onclick="window.__dpSkipScroll=1;closeDetailPage();pickTag(\''+esc(t)+'\')">'+esc(t)+'</button>'}).join('')+'</div></div>':'')
-      +(bgmId?'<div class="dp-sec"><h3>角色介绍</h3><div id="dpChars"><p class="dp-loading">正在加载角色…</p></div></div>'
-             +'<div class="dp-sec"><h3>关联条目</h3><div id="dpRel"><p class="dp-loading">正在加载关联条目…</p></div></div>':'')
+      +((bgmId||kunId)?'<div class="dp-sec"><h3>角色介绍</h3><div id="dpChars"><p class="dp-loading">正在加载角色…</p></div></div>':'')
+      +(bgmId?'<div class="dp-sec"><h3>关联条目</h3><div id="dpRel"><p class="dp-loading">正在加载关联条目…</p></div></div>':'')
       +'</div>'
       +'<div>'+collectBox(r)+'</div>'
       +'</div></div>';
@@ -1867,6 +1868,19 @@ html[data-theme="dark"] .dp-ep button{background:var(--card)}
       else fetch('https://api.bgm.tv/v0/subjects/'+sid+'/subjects').then(function(x){return x.json()})
         .then(function(list){relCache[sid]=Array.isArray(list)?list:[];fillRel(relCache[sid])})
         .catch(function(){var el=document.getElementById('dpRel');if(el&&curId===id)el.innerHTML='<p class="dp-loading">关联条目加载失败</p>'});
+    }
+    if(kunId){
+      var gid=kunId[1];
+      var fillKun=function(map){
+        var list=(map&&map[gid])||[];
+        curChars=list.map(function(c){return {id:'k'+c.id,name:c.name,relation:c.relation,images:c.image?{medium:c.image,large:c.image}:null,actors:(c.voices||[]).map(function(v){return {name:v}}),summary:c.summary||'',link:'https://www.kungal.com/galgame/'+gid}});
+        var el=document.getElementById('dpChars');
+        if(el&&curId===id)el.innerHTML=list.length?charsHTML(curChars):'<p class="dp-loading">暂无角色数据（已预抓浏览量前 1500 部游戏的角色）</p>';
+      };
+      if(window.__kunChars)fillKun(window.__kunChars);
+      else fetch('data-game-chars.json').then(function(x){return x.json()})
+        .then(function(map){window.__kunChars=map||{};fillKun(window.__kunChars)})
+        .catch(function(){var el=document.getElementById('dpChars');if(el&&curId===id)el.innerHTML='<p class="dp-loading">角色加载失败</p>'});
     }
   }
   window.openDetail=function(id){
