@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "updatedAt": 0,
+  "overlay": {
+    "favorites": {},
+    "upserts": {},
+    "deleted": [],
+    "deletedAll": false
+  },
+  "bgm": {
+    "items": {},
+    "timeline": []
+  }
+}

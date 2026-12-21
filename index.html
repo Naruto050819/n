@@ -301,7 +301,7 @@ function examples(){return [
 var resources=[],remoteBase=[],remoteLoaded=false;var OVERLAY_KEY='naruto_local_overlay_v1';
 /* 全量每次打开从 data.json 拉取，旧本地全量不覆盖远程 */
 /* 不再用示例或本地全量填充 */
-function cloneList(a){return JSON.parse(JSON.stringify(a||[]))} function readOverlay(){try{var o=JSON.parse(localStorage.getItem(OVERLAY_KEY)||'null');if(o&&typeof o==='object')return{favorites:o.favorites||{},upserts:o.upserts||{},deleted:o.deleted||[],deletedAll:!!o.deletedAll}}catch(e){} var fav={};try{var old=JSON.parse(localStorage.getItem(LS_KEY)||'[]');if(Array.isArray(old))old.forEach(function(x){if(x&&x.id!=null&&x.favorite)fav[String(x.id)]=true})}catch(e){} return{favorites:fav,upserts:{},deleted:[],deletedAll:false}} function applyOverlay(list){var o=readOverlay(),del={};o.deleted.forEach(function(id){del[String(id)]=1});var out=o.deletedAll?[]:list.filter(function(x){return !del[String(x.id)]}).map(function(x){var u=o.upserts[String(x.id)];return u?Object.assign({},u):Object.assign({},x)});var ids={};out.forEach(function(x){ids[String(x.id)]=1});Object.keys(o.upserts).forEach(function(id){if(!ids[id]&&!del[id])out.unshift(Object.assign({},o.upserts[id]))});out.forEach(function(x){if(Object.prototype.hasOwnProperty.call(o.favorites,String(x.id)))x.favorite=!!o.favorites[String(x.id)]});return out} function save(){if(!remoteLoaded)return;var base={},seen={},o={favorites:{},upserts:{},deleted:[],deletedAll:false};remoteBase.forEach(function(x){base[String(x.id)]=x});resources.forEach(function(x){var id=String(x.id),b=base[id];seen[id]=1;if(!b){o.upserts[id]=Object.assign({},x);return}var a=Object.assign({},x),c=Object.assign({},b);delete a.favorite;delete c.favorite;if(JSON.stringify(a)!==JSON.stringify(c))o.upserts[id]=Object.assign({},x);if(!!x.favorite!==!!b.favorite)o.favorites[id]=!!x.favorite});remoteBase.forEach(function(x){if(!seen[String(x.id)])o.deleted.push(String(x.id))});if(remoteBase.length&&o.deleted.length===remoteBase.length){o.deletedAll=true;o.deleted=[]}try{localStorage.setItem(OVERLAY_KEY,JSON.stringify(o));localStorage.removeItem(LS_KEY)}catch(e){}}
+function cloneList(a){return JSON.parse(JSON.stringify(a||[]))} function readOverlay(){try{var o=JSON.parse(localStorage.getItem(OVERLAY_KEY)||'null');if(o&&typeof o==='object')return{favorites:o.favorites||{},upserts:o.upserts||{},deleted:o.deleted||[],deletedAll:!!o.deletedAll}}catch(e){} var fav={};try{var old=JSON.parse(localStorage.getItem(LS_KEY)||'[]');if(Array.isArray(old))old.forEach(function(x){if(x&&x.id!=null&&x.favorite)fav[String(x.id)]=true})}catch(e){} return{favorites:fav,upserts:{},deleted:[],deletedAll:false}} function applyOverlay(list){var o=readOverlay(),del={};o.deleted.forEach(function(id){del[String(id)]=1});var out=o.deletedAll?[]:list.filter(function(x){return !del[String(x.id)]}).map(function(x){var u=o.upserts[String(x.id)];return u?Object.assign({},u):Object.assign({},x)});var ids={};out.forEach(function(x){ids[String(x.id)]=1});Object.keys(o.upserts).forEach(function(id){if(!ids[id]&&!del[id])out.unshift(Object.assign({},o.upserts[id]))});out.forEach(function(x){if(Object.prototype.hasOwnProperty.call(o.favorites,String(x.id)))x.favorite=!!o.favorites[String(x.id)]});return out} function save(){if(!remoteLoaded)return;var prev=readOverlay(),base={},seen={},o={favorites:{},upserts:{},deleted:[],deletedAll:false};remoteBase.forEach(function(x){base[String(x.id)]=x});Object.keys(prev.favorites).forEach(function(id){if(!base[id])o.favorites[id]=prev.favorites[id]});prev.deleted.forEach(function(id){id=String(id);if(!base[id]&&o.deleted.indexOf(id)<0)o.deleted.push(id)});resources.forEach(function(x){var id=String(x.id),b=base[id];seen[id]=1;if(!b){o.upserts[id]=Object.assign({},x);return}var a=Object.assign({},x),c=Object.assign({},b);delete a.favorite;delete c.favorite;if(JSON.stringify(a)!==JSON.stringify(c))o.upserts[id]=Object.assign({},x);if(!!x.favorite!==!!b.favorite)o.favorites[id]=!!x.favorite});remoteBase.forEach(function(x){if(!seen[String(x.id)]&&o.deleted.indexOf(String(x.id))<0)o.deleted.push(String(x.id))});if(remoteBase.length&&o.deleted.length>=remoteBase.length&&!window.__catIndex){o.deletedAll=true;o.deleted=[]}if(prev.deletedAll&&!window.__catIndex)o.deletedAll=true;try{localStorage.setItem(OVERLAY_KEY,JSON.stringify(o));localStorage.removeItem(LS_KEY)}catch(e){}}
 
 /* ===== 状态与工具 ===== */
 var state={q:'',category:'',tag:'',platform:'',language:'',localized:'',favOnly:false,sort:'new',view:'grid',expanded:false};
@@ -552,7 +552,7 @@ bgInput.addEventListener('change',function(){var f=bgInput.files[0];bgInput.valu
 <script>
 (function(){
 var TOKEN_KEY='naruto_gh_token',TS_KEY='naruto_sync_updated_at',DIRTY_KEY='naruto_sync_dirty';
-var API='https://api.github.com/repos/Naruto050819/n/contents/data.json';
+var API='https://api.github.com/repos/Naruto050819/n/contents/user-data.json';var BGM_KEY='naruto_bgm_v1';
 var syncing=false,queued=false,timer=null,pendingTs=0;
 function token(){try{return (localStorage.getItem(TOKEN_KEY)||'').trim()}catch(e){return ''}}
 function localTs(){try{return +localStorage.getItem(TS_KEY)||0}catch(e){return 0}}
@@ -599,6 +599,7 @@ async function loadRemote(){
     try{localStorage.removeItem(LS_KEY);localStorage.setItem(TS_KEY,String(data.updatedAt||Date.now()))}catch(e){}
     render();
     status('共 '+window.__catTotal+' 条资源，已加载游戏 '+resources.length+' 条，点其他分类自动加载');
+    await pullUserData();
     return'adopted';
   }
   var p=parseData(data);
@@ -608,41 +609,126 @@ async function loadRemote(){
   try{localStorage.removeItem(LS_KEY);localStorage.setItem(TS_KEY,String(p.updatedAt||Date.now()))}catch(e){}
   render();
   status('已从 data.json 读取 '+p.list.length+' 条资源');
+  await pullUserData();
   return'adopted';
 }
-function schedule(){if(!token()){status('未填 Token，仅保存在本地');return}status('等待同步到 GitHub…');clearTimeout(timer);timer=setTimeout(syncNow,700)}
-async function syncNow(){
-if(window.__catIndex){status('数据已按分类拆分，本地修改保存在本浏览器');return}
-if(!token()||!remoteLoaded)return;if(syncing){queued=true;return}syncing=true;status('正在同步到 GitHub…');
-try{
-for(var attempt=0;attempt<2;attempt++){
-var sha=null;
-var g=await fetch(API+'?ref=main&t='+Date.now(),{headers:headers(),cache:'no-store'});
-if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error('读取 data.json 失败（'+g.status+'）');
-var payload=JSON.stringify({resources:resources,updatedAt:pendingTs||localTs()||Date.now()},null,2)+String.fromCharCode(10);
-var body={message:'同步资源数据到 data.json',content:b64(payload),branch:'main'};if(sha)body.sha=sha;
-var r=await fetch(API,{method:'PUT',headers:headers(),body:JSON.stringify(body)});
-if(r.ok){remoteBase=cloneList(resources);try{localStorage.removeItem(OVERLAY_KEY);localStorage.removeItem(LS_KEY)}catch(e){}setDirty(false);status('已同步到 GitHub ✓ '+new Date().toLocaleTimeString());notify('已同步到 GitHub');break}
-if((r.status===409||r.status===422)&&attempt===0)continue;
-throw new Error((r.status===401||r.status===403)?'Token 无效或没有 Contents 写入权限':'同步失败（'+r.status+'）');
+function readBgm(){try{var o=JSON.parse(localStorage.getItem(BGM_KEY)||'null');if(o&&o.items&&Array.isArray(o.timeline))return o}catch(e){}return{items:{},timeline:[]}}
+function writeLocalUser(overlay,bgm){
+  try{localStorage.setItem(OVERLAY_KEY,JSON.stringify(overlay));localStorage.setItem(BGM_KEY,JSON.stringify(bgm))}catch(e){}
+  if(window.__bgmReplace)window.__bgmReplace(bgm);
+  if(remoteLoaded){resources=applyOverlay(cloneList(remoteBase));render()}
 }
-}catch(e){status('同步失败，数据已保存在本地：'+e.message);notify('GitHub 同步失败：'+e.message)}
-syncing=false;if(queued){queued=false;syncNow()}}
+function normOverlay(o){o=o||{};return{favorites:o.favorites||{},upserts:o.upserts||{},deleted:o.deleted||[],deletedAll:!!o.deletedAll}}
+function normBgm(o){o=o||{};return{items:o.items||{},timeline:Array.isArray(o.timeline)?o.timeline:[]}}
+function mergeOverlay(local,remote){
+  var l=normOverlay(local),r=normOverlay(remote),del={};
+  r.deleted.concat(l.deleted).forEach(function(id){del[String(id)]=1});
+  return{favorites:Object.assign({},r.favorites,l.favorites),
+         upserts:Object.assign({},r.upserts,l.upserts),
+         deleted:Object.keys(del),deletedAll:l.deletedAll||r.deletedAll};
+}
+function mergeBgm(local,remote){
+  var l=normBgm(local),r=normBgm(remote),items=Object.assign({},r.items);
+  Object.keys(l.items).forEach(function(id){
+    var a=l.items[id],b=items[id];
+    if(!b||(a.updatedAt||0)>=(b.updatedAt||0))items[id]=a;
+  });
+  var seen={},tl=[];
+  l.timeline.concat(r.timeline).forEach(function(e){
+    var k=(e.ts||0)+'|'+e.id+'|'+e.type+'|'+(e.text||'');
+    if(!seen[k]){seen[k]=1;tl.push(e)}
+  });
+  tl.sort(function(a,b){return (b.ts||0)-(a.ts||0)});
+  return{items:items,timeline:tl.slice(0,2000)};
+}
+function hasUserContent(overlay,bgm){
+  var o=normOverlay(overlay),b=normBgm(bgm);
+  return Object.keys(o.favorites).length||Object.keys(o.upserts).length||o.deleted.length||o.deletedAll||
+         Object.keys(b.items).length||b.timeline.length;
+}
+async function fetchRemoteUser(){
+  var g=await fetch(API+'?ref=main&t='+Date.now(),{headers:headers(),cache:'no-store'});
+  if(g.status===404)return{sha:null,data:null};
+  if(!g.ok)throw new Error((g.status===401||g.status===403)?'Token 无效或没有 Contents 权限':'读取 user-data.json 失败（'+g.status+'）');
+  var j=await g.json(),data=null;
+  try{data=JSON.parse(unb64(String(j.content||'').replace(/\s/g,'')))}catch(e){}
+  return{sha:j.sha,data:data};
+}
+async function pullUserData(){
+  if(!token()){status('未填 Token，收藏/修改仅保存在本浏览器（数据备份菜单可填 Token 同步）');return}
+  try{
+    status('正在同步个人数据…');
+    var remote=await fetchRemoteUser();
+    var rd=remote.data||{},rOverlay=normOverlay(rd.overlay),rBgm=normBgm(rd.bgm),rTs=+rd.updatedAt||0;
+    var lOverlay=readOverlay(),lBgm=readBgm();
+    if(isDirty()){
+      writeLocalUser(mergeOverlay(lOverlay,rOverlay),mergeBgm(lBgm,rBgm));
+      status('本地有未同步修改，正在上传…');
+      syncNow();
+    }else if(rTs>0||hasUserContent(rOverlay,rBgm)){
+      writeLocalUser(rOverlay,rBgm);
+      try{localStorage.setItem(TS_KEY,String(rTs||Date.now()))}catch(e){}
+      status('个人数据已同步 ✓ '+new Date().toLocaleTimeString());
+    }else if(hasUserContent(lOverlay,lBgm)){
+      setDirty(true);pendingTs=Date.now();syncNow();
+    }else{
+      status('已设置 Token，收藏/修改后自动同步');
+    }
+  }catch(e){status('个人数据同步失败，本地数据不受影响：'+e.message);notify('同步失败：'+e.message)}
+}
+function schedule(){
+  pendingTs=Date.now();
+  try{localStorage.setItem(TS_KEY,String(pendingTs))}catch(e){}
+  setDirty(true);
+  if(!token()){status('未填 Token，收藏/修改仅保存在本浏览器（数据备份菜单可填 Token 同步）');return}
+  status('等待同步到 GitHub…');clearTimeout(timer);timer=setTimeout(syncNow,700);
+}
+window.__userSyncSchedule=schedule;
+async function syncNow(){
+  if(!token()){status('未填 Token，收藏/修改仅保存在本浏览器');return}
+  if(syncing){queued=true;return}
+  syncing=true;status('正在同步个人数据到 GitHub…');
+  try{
+    for(var attempt=0;attempt<3;attempt++){
+      var remote=await fetchRemoteUser();
+      if(attempt>0&&remote.data){
+        /* 冲突重试：先把远程合并进来再传，避免覆盖其他设备的修改 */
+        writeLocalUser(mergeOverlay(readOverlay(),normOverlay(remote.data.overlay)),
+                       mergeBgm(readBgm(),normBgm(remote.data.bgm)));
+      }
+      var ts=pendingTs||Date.now();
+      var payload=JSON.stringify({version:1,updatedAt:ts,overlay:readOverlay(),bgm:readBgm()},null,2)+String.fromCharCode(10);
+      var body={message:'同步个人收藏数据 user-data.json',content:b64(payload),branch:'main'};
+      if(remote.sha)body.sha=remote.sha;
+      var r=await fetch(API,{method:'PUT',headers:headers(),body:JSON.stringify(body)});
+      if(r.ok){
+        setDirty(false);
+        try{localStorage.setItem(TS_KEY,String(ts))}catch(e){}
+        status('个人数据已同步到 GitHub ✓ '+new Date().toLocaleTimeString());
+        notify('已同步到 GitHub');
+        break;
+      }
+      if((r.status===409||r.status===422)&&attempt<2)continue;
+      throw new Error((r.status===401||r.status===403)?'Token 无效或没有 Contents 写入权限':'同步失败（'+r.status+'）');
+    }
+  }catch(e){status('同步失败，数据已保存在本地：'+e.message);notify('GitHub 同步失败：'+e.message)}
+  syncing=false;if(queued){queued=false;syncNow()}
+}
 var modal=document.createElement('div');
 modal.id='ghTokenModal';
 modal.style.cssText='display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:16px';
-modal.innerHTML='<div style="background:#fff;color:#111;max-width:460px;width:100%;border-radius:14px;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.3);font-size:14px;line-height:1.6">'+'<h3 style="margin:0 0 8px;font-size:18px">GitHub 自动同步</h3>'+'<p style="margin:0 0 10px">填入 GitHub Token 后，添加 / 编辑 / 删除 / 收藏会自动提交到仓库的 <b>data.json</b>。Token 只保存在本浏览器的 localStorage，不会提交到仓库；不填则只用本地数据。</p>'+'<p style="margin:0 0 12px">建议用 Fine-grained token，只授权仓库 <b>Naruto050819/n</b> 的 <b>Contents: Read and write</b>。<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">去创建 Token ↗</a></p>'+'<input id="ghTokenInput" type="password" placeholder="github_pat_… 或 ghp_…" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:8px;font-size:14px">'+'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">'+'<button type="button" id="ghTokenClear" style="padding:8px 14px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer">清除 Token</button>'+'<button type="button" id="ghTokenCancel" style="padding:8px 14px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer">取消</button>'+'<button type="button" id="ghTokenSave" style="padding:8px 16px;border-radius:8px;border:0;background:#0969da;color:#fff;cursor:pointer">保存并同步</button></div></div>';
+modal.innerHTML='<div style="background:#fff;color:#111;max-width:460px;width:100%;border-radius:14px;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.3);font-size:14px;line-height:1.6">'+'<h3 style="margin:0 0 8px;font-size:18px">GitHub 自动同步</h3>'+'<p style="margin:0 0 10px">填入 GitHub Token 后，收藏状态 / 打分 / 进度 / 短评和添加 / 编辑 / 删除会自动同步到仓库的小文件 <b>user-data.json</b>（不会动作品数据文件），换设备填同一个 Token 就能接着用。Token 只保存在本浏览器的 localStorage，不会提交到仓库；不填则只保存在本浏览器。</p>'+'<p style="margin:0 0 12px">建议用 Fine-grained token，只授权仓库 <b>Naruto050819/n</b> 的 <b>Contents: Read and write</b>。<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">去创建 Token ↗</a></p>'+'<input id="ghTokenInput" type="password" placeholder="github_pat_… 或 ghp_…" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:8px;font-size:14px">'+'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">'+'<button type="button" id="ghTokenClear" style="padding:8px 14px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer">清除 Token</button>'+'<button type="button" id="ghTokenCancel" style="padding:8px 14px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer">取消</button>'+'<button type="button" id="ghTokenSave" style="padding:8px 16px;border-radius:8px;border:0;background:#0969da;color:#fff;cursor:pointer">保存并同步</button></div></div>';
 document.body.appendChild(modal);
 function closeModal(){modal.style.display='none'}
 function openToken(){document.getElementById('ghTokenInput').value=token();modal.style.display='flex';document.getElementById('ghTokenInput').focus()}
 modal.addEventListener('click',function(e){if(e.target===modal)closeModal()});
 document.getElementById('ghTokenCancel').onclick=closeModal;
 document.getElementById('ghTokenClear').onclick=function(){try{localStorage.removeItem(TOKEN_KEY)}catch(e){}closeModal();status('已清除 Token，本地修改保存在本浏览器');notify('已清除 GitHub Token')};
-document.getElementById('ghTokenSave').onclick=function(){var v=document.getElementById('ghTokenInput').value.trim();if(!v){notify('请先填入 Token');return}try{localStorage.setItem(TOKEN_KEY,v)}catch(e){}closeModal();status('Token 已保存，正在同步…');loadRemote().then(function(r){if(r==='kept'){pendingTs=localTs()||Date.now();setDirty(true);syncNow()}})};
+document.getElementById('ghTokenSave').onclick=function(){var v=document.getElementById('ghTokenInput').value.trim();if(!v){notify('请先填入 Token');return}try{localStorage.setItem(TOKEN_KEY,v)}catch(e){}closeModal();status('Token 已保存，正在同步…');if(remoteLoaded)pullUserData();else loadRemote()};
 var drop=document.getElementById('dataDrop');
 if(drop){var btn=document.createElement('button');btn.type='button';btn.id='ghTokenBtn';btn.onclick=openToken;drop.appendChild(btn);var st=document.createElement('div');st.id='ghSyncStatus';st.style.cssText='padding:6px 12px;font-size:12px;opacity:.75;max-width:280px;line-height:1.5';drop.appendChild(st)}
 var origSave=save;
-save=function(){try{origSave()}catch(e){}try{localStorage.removeItem(LS_KEY)}catch(e){}pendingTs=Date.now();try{localStorage.setItem(TS_KEY,String(pendingTs))}catch(e){}setDirty(true);schedule()};
+save=function(){try{origSave()}catch(e){}try{localStorage.removeItem(LS_KEY)}catch(e){}schedule()};
 status(token()?'已设置 Token，修改后自动同步':'未填 Token，本地修改保存在本浏览器');
 loadRemote();
 })();
@@ -1239,7 +1325,8 @@ footer{border-top:1px solid var(--line);margin-top:10px;font-size:12px;color:var
   var STATUS=[['wish','想看','想玩'],['doing','在看','在玩'],['done','看过','玩过'],['onhold','搁置','搁置'],['dropped','抛弃','抛弃']];
   function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.items&&Array.isArray(o.timeline))return o}catch(e){}return{items:{},timeline:[]}}
   var store=load();
-  function persist(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){toast('本地保存失败：空间可能满了')}}
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){toast('本地保存失败：空间可能满了')}if(window.__userSyncSchedule&&!window.__userSyncSuppress)window.__userSyncSchedule()}
+  window.__bgmReplace=function(b){window.__userSyncSuppress=true;store.items=(b&&b.items)||{};store.timeline=(b&&b.timeline)||[];persist();window.__userSyncSuppress=false};
   function mine(id){return store.items[String(id)]||{}}
   function setMine(id,patch){var k=String(id);store.items[k]=Object.assign({},store.items[k]||{},patch,{updatedAt:Date.now()});persist();return store.items[k]}
   function pushTL(type,id,text,extra){store.timeline.unshift(Object.assign({ts:Date.now(),type:type,id:String(id),text:text||''},extra||{}));if(store.timeline.length>2000)store.timeline.length=2000;persist()}
