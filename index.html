@@ -1246,24 +1246,18 @@ footer{border-top:1px solid var(--line);margin-top:10px;font-size:12px;color:var
     client.appendChild(b1);client.appendChild(b2);
     side.appendChild(client);
   }
-  /* 动态流条目：头像 + Naruto 收藏了 + 内嵌条目盒 + 元信息行 */
+  /* 条目列表：一行一条往下排（封面+标题+信息+评分+标签），无动态外壳 */
   window.cardHTML=function(r,idx){
     var info=[r.platform,r.language,r.localized,r.version,r.createdAt].filter(Boolean).map(esc).join('<span class="sep">/</span>');
     var tags=(r.tags||[]).slice(0,8).map(function(t){return '<button class="tag" onclick="pickTag(\''+esc(t)+'\')">'+esc(t)+'</button>'}).join('');
-    var av=logoImg?logoImg.src:'icon.jpg';
     return '<article class="bgm-row'+(window.highlightId===r.id?' card-highlight':'')+'"'+(window.highlightId===r.id?' id="highlightCard"':'')+'>'
-    +'<img class="bgm-avatar" src="'+esc(av)+'" alt="Naruto">'
-    +'<div class="bgm-main">'
-    +'<div class="bgm-feed-head"><span class="who" onclick="resetAll()">Naruto</span><span class="act">'+(r.favorite?'收藏了':'收录了')+'</span><a onclick="openDetail(\''+r.id+'\')">'+esc(r.name)+'</a></div>'
-    +'<div class="bgm-entry">'
     +'<div class="bgm-cover">'+(r.cover?'<img src="'+esc(r.cover)+'" alt="'+esc(r.name)+' 封面" loading="lazy" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src.replace(\'/r/400/\',\'/\')}else{this.outerHTML=\'<div class=ph></div>\'}">':'<div class="ph"></div>')
     +'<span class="bgm-idx">#'+((idx||0)+1)+'</span></div>'
-    +'<div class="bgm-entry-main"><div class="bgm-title"><a onclick="openDetail(\''+r.id+'\')">'+esc(r.name)+'</a><span class="bgm-cat">'+esc(r.category||'未分类')+'</span></div>'
+    +'<div class="bgm-main"><div class="bgm-title"><a onclick="openDetail(\''+r.id+'\')">'+esc(r.name)+'</a><span class="bgm-cat">'+esc(r.category||'未分类')+'</span></div>'
     +(info?'<div class="bgm-info">'+info+'</div>':'')
     +stars(r.rating)
     +(r.note?'<p class="bgm-note">'+esc(r.note)+'</p>':'')
     +(tags?'<div class="tags">'+tags+'</div>':'')
-    +'</div></div>'
     +'<div class="bgm-meta"><button class="heart'+(r.favorite?' fav':'')+'" title="收藏" onclick="toggleFav(\''+r.id+'\')">'+(r.favorite?'♥ 已收藏':'♡ 收藏')+'</button>'
     +'<span>'+esc(r.createdAt||'')+'</span><span>#'+((idx||0)+1)+'</span><span class="spacer"></span>'
     +'<button onclick="openDetail(\''+r.id+'\')">详情</button>'
@@ -1622,5 +1616,24 @@ footer{border-top:1px solid var(--line);margin-top:10px;font-size:12px;color:var
   };
 })();
 </script>
+<style>
+/* ===== 行式列表展示（去动态外壳） ===== */
+.bgm-avatar,.bgm-feed-head{display:none!important}
+.bgm-row{display:flex;flex-wrap:wrap;gap:14px;padding:14px 16px;border-bottom:1px solid #f0f0f0;align-items:flex-start}
+html[data-theme="dark"] .bgm-row{border-bottom-color:var(--line)}
+.bgm-row:hover{background:var(--soft)}
+.bgm-cover{width:72px;flex:none;position:relative}
+.bgm-cover img,.bgm-cover .ph{width:72px;height:96px;object-fit:cover;border-radius:4px;display:block;background:#f3e7e9}
+.bgm-main{flex:1;min-width:0}
+.bgm-title{font-size:16px}
+.bgm-note{-webkit-line-clamp:2;font-size:13px;line-height:1.6;color:var(--muted)}
+.bgm-row .bgm-my{flex-basis:100%;margin-top:2px;padding-left:86px}
+@media(max-width:900px){
+  .bgm-row{gap:10px;padding:12px}
+  .bgm-cover{width:56px}
+  .bgm-cover img,.bgm-cover .ph{width:56px;height:75px}
+  .bgm-row .bgm-my{padding-left:66px}
+}
+</style>
 </body>
 </html>
