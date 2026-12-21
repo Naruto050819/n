@@ -560,7 +560,7 @@ function localTs(){try{return +localStorage.getItem(TS_KEY)||0}catch(e){return 0
 function isDirty(){try{return localStorage.getItem(DIRTY_KEY)==='1'}catch(e){return false}}
 function setDirty(v){try{if(v)localStorage.setItem(DIRTY_KEY,'1');else localStorage.removeItem(DIRTY_KEY)}catch(e){}}
 function notify(t){if(window.toast)toast(t)}
-function status(t){var el=document.getElementById('ghSyncStatus');if(el)el.textContent=t;var b=document.getElementById('ghTokenBtn');if(b)b.textContent=token()?'🔑 GitHub Token（已设置）':'🔑 设置 GitHub Token'}
+function status(t){var el=document.getElementById('ghSyncStatus');if(el)el.textContent=t;var b=document.getElementById('ghTokenBtn');if(b)b.textContent=token()?'GitHub Token（已设置）':'设置 GitHub Token'}
 function b64(s){var bytes=new TextEncoder().encode(s),bin='';bytes.forEach(function(x){bin+=String.fromCharCode(x)});return btoa(bin)}
 function unb64(s){var bin=atob(s),bytes=Uint8Array.from(bin,function(c){return c.charCodeAt(0)});return new TextDecoder().decode(bytes)}
 function headers(){return {Authorization:'Bearer '+token(),Accept:'application/vnd.github+json','Content-Type':'application/json'}}
@@ -586,7 +586,7 @@ syncing=false;if(queued){queued=false;syncNow()}}
 var modal=document.createElement('div');
 modal.id='ghTokenModal';
 modal.style.cssText='display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:16px';
-modal.innerHTML='<div style="background:#fff;color:#111;max-width:460px;width:100%;border-radius:14px;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.3);font-size:14px;line-height:1.6">'+'<h3 style="margin:0 0 8px;font-size:18px">🔑 GitHub 自动同步</h3>'+'<p style="margin:0 0 10px">填入 GitHub Token 后，添加 / 编辑 / 删除 / 收藏会自动提交到仓库的 <b>data.json</b>。Token 只保存在本浏览器的 localStorage，不会提交到仓库；不填则只用本地数据。</p>'+'<p style="margin:0 0 12px">建议用 Fine-grained token，只授权仓库 <b>Naruto050819/n</b> 的 <b>Contents: Read and write</b>。<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">去创建 Token ↗</a></p>'+'<input id="ghTokenInput" type="password" placeholder="github_pat_… 或 ghp_…" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:8px;font-size:14px">'+'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">'+'<button type="button" id="ghTokenClear" style="padding:8px 14px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer">清除 Token</button>'+'<button type="button" id="ghTokenCancel" style="padding:8px 14px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer">取消</button>'+'<button type="button" id="ghTokenSave" style="padding:8px 16px;border-radius:8px;border:0;background:#0969da;color:#fff;cursor:pointer">保存并同步</button></div></div>';
+modal.innerHTML='<div style="background:#fff;color:#111;max-width:460px;width:100%;border-radius:14px;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.3);font-size:14px;line-height:1.6">'+'<h3 style="margin:0 0 8px;font-size:18px">GitHub 自动同步</h3>'+'<p style="margin:0 0 10px">填入 GitHub Token 后，添加 / 编辑 / 删除 / 收藏会自动提交到仓库的 <b>data.json</b>。Token 只保存在本浏览器的 localStorage，不会提交到仓库；不填则只用本地数据。</p>'+'<p style="margin:0 0 12px">建议用 Fine-grained token，只授权仓库 <b>Naruto050819/n</b> 的 <b>Contents: Read and write</b>。<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">去创建 Token ↗</a></p>'+'<input id="ghTokenInput" type="password" placeholder="github_pat_… 或 ghp_…" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:8px;font-size:14px">'+'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">'+'<button type="button" id="ghTokenClear" style="padding:8px 14px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer">清除 Token</button>'+'<button type="button" id="ghTokenCancel" style="padding:8px 14px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer">取消</button>'+'<button type="button" id="ghTokenSave" style="padding:8px 16px;border-radius:8px;border:0;background:#0969da;color:#fff;cursor:pointer">保存并同步</button></div></div>';
 document.body.appendChild(modal);
 function closeModal(){modal.style.display='none'}
 function openToken(){document.getElementById('ghTokenInput').value=token();modal.style.display='flex';document.getElementById('ghTokenInput').focus()}
@@ -604,8 +604,8 @@ loadRemote();
 </script>
 <style>.card-highlight{outline:3px solid var(--primary);outline-offset:2px}#pagination button,#pagination input{min-height:40px}#pagination button:disabled{opacity:.45;cursor:not-allowed}</style><script>var currentPage=window.currentPage||1;var highlightId=null;function updatePagination(total,totalPages){var i=$('pageInfo');if(i)i.textContent='第 '+currentPage+' / '+totalPages+' 页（共 '+total+' 条，每页 60 条）';var p=$('prevPageBtn'),n=$('nextPageBtn'),inp=$('pageInput');if(p)p.disabled=currentPage<=1;if(n)n.disabled=currentPage>=totalPages;if(inp){inp.max=totalPages;inp.value=currentPage;}}function goPage(p){var tp=window._totalPages||1;p=parseInt(p,10);if(isNaN(p))return;currentPage=Math.min(Math.max(1,p),tp);highlightId=null;render();var g=$('grid');if(g)g.scrollIntoView({behavior:'smooth',block:'start'});}function jumpPage(){var v=parseInt($('pageInput').value,10);if(isNaN(v)||v<1){toast('请输入有效页码');return;}goPage(v);}function scrollHighlight(){setTimeout(function(){var el=document.getElementById('highlightCard');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},50);}function locateByIndex(idx,list){if(idx<0||idx>=list.length){toast('未找到该资源');return false;}currentPage=Math.floor(idx/60)+1;highlightId=list[idx].id;render();scrollHighlight();toast('已定位到第 '+currentPage+' 页，第 '+(idx+1)+' 条');return true;}function clearFiltersForLocate(){state.q='';state.category='';state.platform='';state.tag='';state.language='';state.localized='';state.favOnly=false;state.expanded=true;syncControls();render();}function locateResource(){var v=$('locateInput').value.trim();if(!v){toast('请输入序号或名称');return;}var list=window._filteredList||filtered();if(/^\d+$/.test(v)){locateByIndex(parseInt(v,10)-1,list);return;}var q=v.toLowerCase();var idx=list.findIndex(function(r){return r.name.toLowerCase().indexOf(q)>=0;});if(idx>=0){locateByIndex(idx,list);return;}var all=resources.find(function(r){return r.name.toLowerCase().indexOf(q)>=0;});if(!all){toast('未找到该资源');return;}clearFiltersForLocate();list=window._filteredList||filtered();idx=list.findIndex(function(r){return r.id===all.id;});locateByIndex(idx,list);}function locateById(id){var list=window._filteredList||filtered();var idx=list.findIndex(function(r){return r.id===id;});if(idx<0){clearFiltersForLocate();list=window._filteredList||filtered();idx=list.findIndex(function(r){return r.id===id;});}var m=$('detailMask');if(m)m.classList.remove('open');locateByIndex(idx,list);}function resetPage(){currentPage=1;highlightId=null;render();}var si=$('searchInput');if(si)si.addEventListener('input',resetPage);['fCategory','fPlatform','fTag','fLanguage','fLocalized','fFav','fSort'].forEach(function(id){var el=$(id);if(el)el.addEventListener('change',resetPage);});['resetAll','pickTag','pickPlatform','pickCategory','quickFav','quickNew','quickTop'].forEach(function(name){if(typeof window[name]==='function'){var orig=window[name];window[name]=function(){currentPage=1;highlightId=null;var r=orig.apply(this,arguments);currentPage=1;highlightId=null;render();return r;};}});var db=$('detailBody');if(db&&window.MutationObserver){new MutationObserver(function(){if(db.querySelector('.locate-btn'))return;var m=db.innerHTML.match(/openForm\('([^']+)'\)/);if(!m)return;var b=document.createElement('button');b.className='locate-btn';b.textContent='定位到所在页';b.style.margin='12px 0';b.onclick=function(){locateById(m[1]);};db.appendChild(b);}).observe(db,{childList:true});}var pi=$('pageInput');if(pi)pi.addEventListener('keydown',function(e){if(e.key==='Enter')jumpPage();});var li=$('locateInput');if(li)li.addEventListener('keydown',function(e){if(e.key==='Enter')locateResource();});render();</script><style>
 /* ===== Bangumi 风格排版（保留楷体/无emoji/无红底/密码锁/分页/标签/抽签） ===== */
-:root{--primary:#0084b4;--primary-dark:#006a92;--radius:6px;--shadow:0 1px 4px rgba(0,0,0,.08);--line:#e3e3e3;--soft:#f0f7fa;--card:rgba(255,255,255,.94)}
-html[data-theme="dark"]{--card:rgba(31,34,41,.94);--line:#333a44;--soft:#1d2b33}
+:root{--primary:#e8738a;--primary-dark:#cf5568;--radius:6px;--shadow:0 1px 4px rgba(0,0,0,.08);--line:#e3e3e3;--soft:#fdf0f2;--card:rgba(255,255,255,.94)}
+html[data-theme="dark"]{--card:rgba(31,34,41,.94);--line:#333a44;--soft:#33222a}
 header{background:rgba(255,255,255,.92);backdrop-filter:blur(8px)}
 html[data-theme="dark"] header{background:rgba(24,27,33,.92)}
 .nav{max-width:1180px}
@@ -624,7 +624,7 @@ html[data-theme="dark"] header{background:rgba(24,27,33,.92)}
 .hero{grid-template-columns:1fr;margin-top:26px}
 .welcome{border-radius:6px;padding:22px 26px}
 .welcome h1{font-size:24px}
-.quick .q1{background:#0084b4}.quick .q3{background:#5aa469}
+.quick .q1{background:#e8738a}.quick .q3{background:#5aa469}
 .quick button{border-radius:6px}
 .sec-head{border-bottom:2px solid var(--primary);padding-bottom:6px}
 .sec-head h2{font-size:20px}
@@ -634,7 +634,7 @@ html[data-theme="dark"] header{background:rgba(24,27,33,.92)}
 .card:hover{transform:none;border-color:var(--primary)}
 .cover{aspect-ratio:3/4}
 .grid.list .cover{width:120px;min-height:160px}
-.cat-badge{background:rgba(0,132,180,.92);border-radius:4px}
+.cat-badge{background:rgba(232,115,138,.92);border-radius:4px}
 .card-body{padding:10px 12px;gap:6px}
 .card-body h3{font-size:15px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .stars{color:#f5a623;font-size:13px}
@@ -645,7 +645,7 @@ html[data-theme="dark"] .tag{background:#2c333d!important;color:#aeb6c2!importan
 .note{-webkit-line-clamp:3}
 .card-actions button{min-height:36px;border-radius:4px}
 .btn-primary{border-radius:6px}
-.random-btn{border-radius:6px;color:#0084b4}
+.random-btn{border-radius:6px;color:#e8738a}
 @media(max-width:1024px){.grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:860px){.wrap{grid-template-columns:1fr}#bgmSide{grid-column:1;grid-row:auto;position:static;margin-top:0}.grid{grid-template-columns:repeat(2,1fr)}}
 </style>
@@ -689,6 +689,178 @@ html[data-theme="dark"] .tag{background:#2c333d!important;color:#aeb6c2!importan
   var origRender=window.render;
   if(origRender){window.render=function(){origRender();fillSide()};}
   fillSide();
+})();
+</script>
+
+<style>
+/* ===== Bangumi 登录后首页经典布局（粉色系，保留楷体/密码锁/分页/标签/抽签/头像背景） ===== */
+:root{--primary:#e8738a;--primary-dark:#cf5568;--heart:#e8738a;--star:#f5a623}
+header{background:rgba(255,255,255,.96);border-bottom:1px solid #e3e3e3;box-shadow:none}
+html[data-theme="dark"] header{background:rgba(24,27,33,.96)}
+.nav{max-width:1180px;padding:6px 16px;gap:8px}
+.logo{font-size:22px;color:var(--primary);font-style:italic}
+.logo small{font-style:normal}
+.logo .mark{width:36px;height:36px;border-radius:50%}
+.menu button{font-size:15px;padding:6px 10px;min-height:36px;border-radius:4px}
+.menu button:hover{background:var(--soft)}
+.search{border-radius:6px;min-height:38px;background:#fff}
+html[data-theme="dark"] .search{background:var(--card)}
+.search input{min-height:36px;width:190px}
+.btn-primary{border-radius:6px;min-height:38px}
+.custom-btn{min-height:38px;border-radius:6px}
+.icon-btn{width:auto;min-width:44px;height:38px;min-height:38px;border-radius:6px;font-size:14px;padding:0 10px}
+.wrap{max-width:1180px;padding:0 16px 56px}
+.hero{margin:16px 0 12px}
+.welcome{border:1px solid var(--line);border-radius:6px;padding:16px 20px;background-color:rgba(255,255,255,.92);background-blend-mode:overlay}
+html[data-theme="dark"] .welcome{background-color:rgba(24,27,33,.92)}
+.welcome h1{font-size:20px;color:var(--text)}
+.welcome h1 b{color:var(--primary)}
+.welcome p{font-size:14px;margin-bottom:10px}
+.welcome .stats{margin-bottom:12px;gap:26px}
+.welcome .stats b{font-size:18px;color:var(--primary)}
+.random-btn{background:var(--primary);color:#fff;border-radius:6px;box-shadow:none;padding:8px 22px;min-height:40px}
+.random-btn:hover{color:#fff;background:var(--primary-dark)}
+.quick{margin:0 0 14px}
+.quick button{border-radius:6px;min-height:38px;padding:7px 20px}
+.quick .q1{background:var(--primary)}
+.quick .q3{background:#5aa469}
+/* 分类 tab（截图式：选中蓝色胶囊） */
+#bgmTabs{display:flex;gap:4px;align-items:center;background:var(--card);border:1px solid var(--line);border-bottom:2px solid var(--primary);border-radius:6px 6px 0 0;padding:8px 12px;margin-bottom:0;flex-wrap:wrap}
+#bgmTabs button{border:0;background:none;min-height:34px;padding:5px 16px;border-radius:999px;font-size:15px}
+#bgmTabs button.on{background:var(--primary);color:#fff;font-weight:700}
+#bgmTabs .tab-right{margin-left:auto;color:var(--muted);font-size:13px}
+.sec-head{background:var(--card);border:1px solid var(--line);border-top:0;padding:10px 14px 4px;margin-bottom:0}
+.filters{border-radius:0;border-top:0;margin-bottom:0;padding:10px 14px}
+.filters select,.filters button{min-height:38px;border-radius:6px}
+.view-toggle{display:none}
+.result-count{background:var(--card);border:1px solid var(--line);border-top:0;padding:8px 14px;margin-bottom:0;font-size:13px}
+/* 条目行式列表（截图动态流条目卡） */
+.grid{display:block;background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 6px 6px}
+.grid.list{display:block}
+.bgm-row{display:flex;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line);align-items:flex-start}
+.bgm-row:last-child{border-bottom:0}
+.bgm-row:hover{background:var(--soft)}
+.bgm-row.card-highlight{outline:2px solid var(--primary);outline-offset:-2px}
+.bgm-cover{position:relative;width:72px;flex:none}
+.bgm-cover img,.bgm-cover .ph{width:72px;height:96px;object-fit:cover;border-radius:4px;display:block;background:linear-gradient(135deg,#bcd6ff,#e3d7ff)}
+.bgm-cover .ph{display:grid;place-items:center}
+.bgm-idx{position:absolute;left:0;bottom:0;background:rgba(232,115,138,.92);color:#fff;font-size:11px;padding:1px 6px;border-radius:0 4px 0 4px}
+.bgm-main{flex:1;min-width:0}
+.bgm-title{font-size:16px;line-height:1.4}
+.bgm-title a{cursor:pointer;color:var(--primary)}
+.bgm-title a:hover{text-decoration:underline}
+.bgm-cat{font-size:12px;color:#fff;background:var(--primary);border-radius:4px;padding:1px 8px;margin-left:8px;vertical-align:2px}
+.bgm-info{color:var(--muted);font-size:13px;margin:3px 0}
+.bgm-info .sep{margin:0 6px;color:var(--line)}
+.bgm-note{color:var(--muted);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:4px 0}
+.bgm-row .tags{margin-top:6px}
+.bgm-side-actions{display:flex;flex-direction:column;gap:6px;flex:none}
+.bgm-side-actions button{min-height:34px;padding:4px 14px;border-radius:6px;font-size:13px}
+.bgm-side-actions .heart{position:static;width:auto;height:34px;border:1px solid var(--line);background:var(--card);font-size:15px;color:var(--muted)}
+.bgm-side-actions .heart.fav{color:var(--primary);border-color:var(--primary)}
+.bgm-side-actions .del:hover{border-color:var(--primary);color:var(--primary)}
+.empty{border:0;border-radius:0 0 6px 6px}
+/* 右侧栏 */
+#bgmSide{margin-top:16px}
+.side-box{border-radius:6px}
+.side-box h3{font-size:15px;color:var(--text)}
+#sideWall{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#sideWall img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:3px;cursor:pointer;display:block;background:#e8eef2}
+#sideWall img:hover{outline:2px solid var(--primary)}
+.wall-note{color:var(--muted);font-size:12px;margin-top:8px}
+#pagination{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px}
+#pagination button{border-radius:6px}
+@media(max-width:860px){
+  .search input{width:100%}
+  .bgm-cover img,.bgm-cover .ph{width:56px;height:75px}
+  .bgm-cover{width:56px}
+  .bgm-row{gap:10px;padding:12px}
+  .bgm-side-actions button{padding:4px 9px}
+  #bgmTabs .tab-right{display:none}
+}
+</style>
+<script>
+(function(){
+  // 问候语改成截图式 Hi! Naruto
+  var h1=document.querySelector('.welcome h1');
+  if(h1)h1.innerHTML='Hi! <b>Naruto</b>';
+  var wp=document.querySelector('.welcome p');
+  if(wp)wp.textContent='游戏、动漫都在这里，搜索、筛选、抽签，随便逛。';
+
+  // 分类 tab：全部 / 游戏 / 动漫（插在区块标题前）
+  var sec=document.querySelector('.sec-head');
+  var tabs=document.createElement('div');tabs.id='bgmTabs';
+  tabs.innerHTML='<button data-cat="">全部</button><button data-cat="游戏">游戏</button><button data-cat="动漫">动漫</button>'
+    +'<button data-cat="__fav">我的收藏</button><span class="tab-right" id="tabCount"></span>';
+  if(sec&&sec.parentNode)sec.parentNode.insertBefore(tabs,sec);
+  tabs.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    var c=b.getAttribute('data-cat');
+    if(c==='__fav'){state.category='';state.favOnly=true;document.getElementById('secTitle').textContent='我的收藏';}
+    else{state.category=c;state.favOnly=false;document.getElementById('secTitle').textContent=c||'全部条目';}
+    if(window.currentPage!==undefined)currentPage=1;
+    syncControls();render();
+  });
+  function syncTabs(){
+    tabs.querySelectorAll('button').forEach(function(b){
+      var c=b.getAttribute('data-cat');
+      b.classList.toggle('on',c==='__fav'?!!state.favOnly:(!state.favOnly&&state.category===c));
+    });
+    var tc=document.getElementById('tabCount');
+    if(tc&&typeof resources!=='undefined')tc.textContent='共 '+resources.length+' 条';
+  }
+
+  // 条目行式排版：小封面 + 标题 + 信息行 + 评分（覆盖原卡片）
+  window.cardHTML=function(r,idx){
+    var info=[r.platform,r.language,r.localized,r.version,r.createdAt].filter(Boolean).map(esc).join('<span class="sep">/</span>');
+    var tags=(r.tags||[]).slice(0,8).map(function(t){return '<button class="tag" onclick="pickTag(\''+esc(t)+'\')">'+esc(t)+'</button>'}).join('');
+    return '<article class="bgm-row'+(window.highlightId===r.id?' card-highlight':'')+'"'+(window.highlightId===r.id?' id="highlightCard"':'')+'>'
+    +'<div class="bgm-cover">'+(r.cover?'<img src="'+esc(r.cover)+'" alt="'+esc(r.name)+' 封面" loading="lazy" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src.replace(\'/r/400/\',\'/\')}else{this.outerHTML=\'<div class=ph></div>\'}">':'<div class="ph"></div>')
+    +'<span class="bgm-idx">#'+((idx||0)+1)+'</span></div>'
+    +'<div class="bgm-main"><div class="bgm-title"><a onclick="openDetail(\''+r.id+'\')">'+esc(r.name)+'</a><span class="bgm-cat">'+esc(r.category||'未分类')+'</span></div>'
+    +(info?'<div class="bgm-info">'+info+'</div>':'')
+    +stars(r.rating)
+    +(r.note?'<p class="bgm-note">'+esc(r.note)+'</p>':'')
+    +(tags?'<div class="tags">'+tags+'</div>':'')
+    +'</div>'
+    +'<div class="bgm-side-actions"><button class="heart'+(r.favorite?' fav':'')+'" title="收藏" onclick="toggleFav(\''+r.id+'\')">'+(r.favorite?'♥ 已收藏':'♡ 收藏')+'</button>'
+    +'<button onclick="openDetail(\''+r.id+'\')">详情</button>'
+    +'<button onclick="openForm(\''+r.id+'\')">编辑</button>'
+    +'<button class="del" onclick="askDelete(\''+r.id+'\')">删除</button></div>'
+    +'</article>';
+  };
+
+  // 右侧栏加「每日放送」封面墙（按日期种子随机，点开详情）
+  var side=document.getElementById('bgmSide');
+  var wallBox=null;
+  if(side){
+    wallBox=document.createElement('div');wallBox.className='side-box';
+    wallBox.innerHTML='<h3>每日放送</h3><div id="sideWall"></div><p class="wall-note" id="wallNote"></p>';
+    side.appendChild(wallBox);
+  }
+  var wallKey='';
+  function fillWall(){
+    if(!wallBox||typeof resources==='undefined'||!resources.length)return;
+    var today=new Date().toISOString().slice(0,10);
+    var k=today+'|'+resources.length;
+    if(k===wallKey)return;wallKey=k;
+    var seed=0;for(var i=0;i<today.length;i++)seed=(seed*31+today.charCodeAt(i))>>>0;
+    function rnd(){seed=(seed*1103515245+12345)>>>0;return seed/4294967296}
+    var pool=resources.filter(function(r){return r.cover});
+    var picked=[],used={};
+    for(var n=0;n<12&&pool.length;n++){
+      var r=pool[Math.floor(rnd()*pool.length)];
+      if(used[r.id])continue;used[r.id]=1;picked.push(r);
+    }
+    document.getElementById('sideWall').innerHTML=picked.map(function(r){
+      return '<img src="'+esc(r.cover)+'" alt="'+esc(r.name)+'" title="'+esc(r.name)+'" loading="lazy" referrerpolicy="no-referrer" onclick="openDetail(\''+r.id+'\')" onerror="this.style.visibility=\'hidden\'">';
+    }).join('');
+    document.getElementById('wallNote').textContent='每日放送 '+today+' · 今日推荐 '+picked.length+' 部，点封面看详情';
+  }
+
+  var prevRender=window.render;
+  if(prevRender){window.render=function(){prevRender();syncTabs();fillWall()};}
+  document.getElementById('secTitle').textContent='全部条目';syncTabs();fillWall();render();
 })();
 </script>
 </body>
