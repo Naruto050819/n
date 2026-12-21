@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": 0,
+  "updatedAt": 1797837193078,
   "overlay": {
     "favorites": {},
     "upserts": {},
@@ -8,7 +8,32 @@
     "deletedAll": false
   },
   "bgm": {
-    "items": {},
-    "timeline": []
+    "items": {
+      "bgm-217573": {
+        "ep": 3,
+        "status": "doing",
+        "updatedAt": 1797834778100
+      }
+    },
+    "timeline": [
+      {
+        "ts": 1797834778100,
+        "type": "progress",
+        "id": "bgm-217573",
+        "text": "看到第 3 集"
+      },
+      {
+        "ts": 1797834776965,
+        "type": "progress",
+        "id": "bgm-217573",
+        "text": "看到第 2 集"
+      },
+      {
+        "ts": 1797834776476,
+        "type": "progress",
+        "id": "bgm-217573",
+        "text": "看到第 1 集"
+      }
+    ]
   }
 }
