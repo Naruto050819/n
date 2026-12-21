@@ -454,7 +454,7 @@ function submitForm(){
   });
 }
 /* 删除（二次确认） */
-function askDelete(id){var r=byId(id);askConfirm('确定删除「'+r.name+'」吗？删除后无法恢复（可先导出备份）。',function(){resources=resources.filter(function(x){return x.id!==id});save();closeMask('detailMask');render();toast(' 已删除')})}
+function askDelete(id){var r=byId(id);askConfirm('确定删除「'+r.name+'」吗？删除后无法恢复（可先导出备份）。',function(){resources=resources.filter(function(x){return x.id!==id});save();closeMask('detailMask');var dp=document.getElementById('detailPage');if(dp&&dp.classList.contains('open')&&window.closeDetailPage)closeDetailPage();render();toast(' 已删除')})}
 function toggleFav(id){var r=byId(id);r.favorite=!r.favorite;save();render();toast(r.favorite?'♥ 已加入收藏':'已取消收藏')}
 
 /* ===== 详情弹窗：复制链接 / 提取码 ===== */
@@ -1697,7 +1697,37 @@ html[data-theme="dark"] .dp-ep button{background:var(--card)}
   function slabel(r,k){var s=STATUS.find(function(x){return x[0]===k});return s?(r.category==='游戏'?s[2]:s[1]):k}
   function yearOf(r){var m=String(r.note||'').match(/(19|20)\d{2}/);return m?m[0]:''}
   function imgTag(src,cls){return src?'<img class="'+cls+'" src="'+esc(src)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src.replace(\'/r/400/\',\'/\')}else{this.style.visibility=\'hidden\'}">':''}
-  window.closeDetailPage=function(){page.classList.remove('open');page.innerHTML='';curId=null;document.body.style.overflow=''};
+  /* ===== 系统返回键/浏览器后退：详情页与角色页各占一层历史记录 ===== */
+  if('scrollRestoration' in history)history.scrollRestoration='manual';
+  if(history.state&&history.state.dp){try{history.replaceState({dp:null},'',location.href)}catch(e){}}
+  var curCharIdx=null;
+  function dpState(){return (history.state&&history.state.dp)?history.state:null}
+  function dpPush(st){try{history.pushState(st,'',location.href)}catch(e){}}
+  function dpSaveScroll(){
+    var st=dpState();
+    try{
+      if(st)history.replaceState(Object.assign({},st,{scroll:page.scrollTop}),'',location.href);
+      else history.replaceState({dp:null,scroll:window.scrollY},'',location.href);
+    }catch(e){}
+  }
+  function hideDetailPage(){page.classList.remove('open');page.innerHTML='';curId=null;curCharIdx=null;document.body.style.overflow=''}
+  window.closeDetailPage=function(){
+    if(dpState()){history.back();return;}
+    hideDetailPage();
+  };
+  window.addEventListener('popstate',function(e){
+    var st=e.state;
+    if(st&&st.dp==='detail'){renderDetail(st.id,st.scroll||0);return;}
+    if(st&&st.dp==='char'){
+      if(curId!==st.id||!curChars.length)renderDetail(st.id,0);
+      renderCharacter(st.idx);
+      return;
+    }
+    var wasOpen=page.classList.contains('open');
+    hideDetailPage();
+    if(wasOpen&&!window.__dpSkipScroll)window.scrollTo(0,(st&&st.scroll)||0);
+    window.__dpSkipScroll=0;
+  });
   function collectBox(r){
     var m=mine(r.id);
     var sb=STATUS.map(function(s){return '<button class="'+(m.status===s[0]?'on':'')+'" onclick="bgmSetStatus(\''+r.id+'\',\''+s[0]+'\')">'+esc(slabel(r,s[0]))+'</button>'}).join('');
@@ -1735,11 +1765,12 @@ html[data-theme="dark"] .dp-ep button{background:var(--card)}
     }).join('')+'</div>'+(list.length>60?'<p class="dp-loading">共 '+list.length+' 位角色，显示前 60 位</p>':'');
   }
   var curChars=[];
-  window.dpShowCharacter=function(i){
+  function renderCharacter(i){
     var c=curChars[i];if(!c)return;
+    curCharIdx=i;
     var cv=(c.actors||[]).map(function(a){return a.name}).join('、');
     var back=curId;
-    page.innerHTML='<div class="dp-wrap"><button class="dp-back" onclick="openDetail(\''+back+'\')">← 返回作品</button>'
+    page.innerHTML='<div class="dp-wrap"><button class="dp-back" onclick="dpBackToWork()">← 返回作品</button>'
       +'<div class="dp-person-head" style="margin-top:16px">'+imgTag(c.images&&(c.images.large||c.images.medium),'')
       +'<div><div class="dp-title" style="margin-top:0">'+esc(c.name||'')+'</div>'
       +(c.relation?'<div class="dp-sub">'+esc(c.relation)+'</div>':'')
@@ -1750,7 +1781,9 @@ html[data-theme="dark"] .dp-ep button{background:var(--card)}
       +((c.actors&&c.actors[0]&&c.actors[0].short_summary)?'<div class="dp-sec"><h3>声优介绍</h3><div class="dp-summary">'+esc(c.actors[0].short_summary)+'</div></div>':'')
       +'</div>';
     page.scrollTop=0;
-  };
+  }
+  window.dpShowCharacter=function(i){if(!curChars[i])return;dpSaveScroll();dpPush({dp:'char',id:curId,idx:i});renderCharacter(i)};
+  window.dpBackToWork=function(){var st=dpState();if(st&&st.dp==='char')history.back();else if(curId)window.openDetail(curId)};
   function relHTML(list){
     if(!list||!list.length)return '<p class="dp-loading">暂无关联条目</p>';
     return '<div class="dp-rel">'+list.slice(0,24).map(function(s){
@@ -1761,9 +1794,9 @@ html[data-theme="dark"] .dp-ep button{background:var(--card)}
         +(s.relation?'<div class="rel">'+esc(s.relation)+'</div>':'')+'</div>';
     }).join('')+'</div>';
   }
-  window.openDetail=function(id){
+  function renderDetail(id,scrollTop){
     var r=byId(id);if(!r)return;
-    curId=id;curChars=[];
+    curId=id;curCharIdx=null;curChars=[];
     var bgmId=/^bgm-(\d+)$/.exec(String(r.id));
     var info=[['分类',r.category],['平台',r.platform],['语言',r.language],['汉化状态',r.localized],['版本号',r.version],['年份',yearOf(r)],['来源',r.source]]
       .filter(function(kv){return kv[1]}).map(function(kv){return '<dt>'+kv[0]+'</dt><dd>'+esc(kv[1])+'</dd>'}).join('');
@@ -1775,13 +1808,13 @@ html[data-theme="dark"] .dp-ep button{background:var(--card)}
       +'<div>'+imgTag(r.cover,'dp-cover')+'<dl class="dp-info">'+info+'</dl></div>'
       +'<div>'
       +'<div class="dp-sec"><h3>简介</h3>'+(r.rating?stars(r.rating):'')+'<div class="dp-summary">'+esc(r.note||'暂无简介')+'</div></div>'
-      +((r.tags&&r.tags.length)?'<div class="dp-sec"><h3>标签</h3><div class="tags">'+r.tags.map(function(t){return '<button class="tag" onclick="closeDetailPage();pickTag(\''+esc(t)+'\')">'+esc(t)+'</button>'}).join('')+'</div></div>':'')
+      +((r.tags&&r.tags.length)?'<div class="dp-sec"><h3>标签</h3><div class="tags">'+r.tags.map(function(t){return '<button class="tag" onclick="window.__dpSkipScroll=1;closeDetailPage();pickTag(\''+esc(t)+'\')">'+esc(t)+'</button>'}).join('')+'</div></div>':'')
       +(bgmId?'<div class="dp-sec"><h3>角色介绍</h3><div id="dpChars"><p class="dp-loading">正在加载角色…</p></div></div>'
              +'<div class="dp-sec"><h3>关联条目</h3><div id="dpRel"><p class="dp-loading">正在加载关联条目…</p></div></div>':'')
       +'</div>'
       +'<div>'+collectBox(r)+'</div>'
       +'</div></div>';
-    page.classList.add('open');page.scrollTop=0;document.body.style.overflow='hidden';
+    page.classList.add('open');page.scrollTop=scrollTop||0;document.body.style.overflow='hidden';
     var mask=document.getElementById('detailMask');if(mask)mask.classList.remove('open');
     if(bgmId){
       var sid=bgmId[1];
@@ -1796,6 +1829,13 @@ html[data-theme="dark"] .dp-ep button{background:var(--card)}
         .then(function(list){relCache[sid]=Array.isArray(list)?list:[];fillRel(relCache[sid])})
         .catch(function(){var el=document.getElementById('dpRel');if(el&&curId===id)el.innerHTML='<p class="dp-loading">关联条目加载失败</p>'});
     }
+  }
+  window.openDetail=function(id){
+    var st=dpState();
+    if(st&&st.dp==='detail'&&st.id===id){renderDetail(id,page.scrollTop);return;}
+    dpSaveScroll();
+    dpPush({dp:'detail',id:id});
+    renderDetail(id,0);
   };
   /* 收藏动作后刷新详情页（原逻辑只在弹窗打开时刷新） */
   ['bgmSetStatus','bgmRate','bgmEp'].forEach(function(name){
