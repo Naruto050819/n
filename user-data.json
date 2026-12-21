@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": 1797837193078,
+  "updatedAt": 1797853499302,
   "overlay": {
     "favorites": {},
     "upserts": {},
@@ -13,9 +13,27 @@
         "ep": 3,
         "status": "doing",
         "updatedAt": 1797834778100
+      },
+      "bgm-324": {
+        "score": 10,
+        "updatedAt": 1797853499302
       }
     },
     "timeline": [
+      {
+        "ts": 1797853499302,
+        "type": "rate",
+        "id": "bgm-324",
+        "text": "打了 10 星",
+        "score": 10
+      },
+      {
+        "ts": 1797853498071,
+        "type": "rate",
+        "id": "bgm-324",
+        "text": "打了 6 星",
+        "score": 6
+      },
       {
         "ts": 1797834778100,
         "type": "progress",
