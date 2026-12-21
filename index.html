@@ -863,5 +863,327 @@ html[data-theme="dark"] .welcome{background-color:rgba(24,27,33,.92)}
   document.getElementById('secTitle').textContent='全部条目';syncTabs();fillWall();render();
 })();
 </script>
+<style>
+/* ===== Bangumi 首页高仿层：布局/配色/间距贴近截图，站名与素材保持 Naruto 自有 ===== */
+:root{--primary:#f09199;--primary-dark:#e06c7a;--heart:#f09199;--link:#0084b4;--line:#e6e6e6;--soft:#fdf3f4;--card:#fff;--text:#333;--muted:#999;--radius:8px;--shadow:none}
+html[data-theme="dark"]{--card:#1f2229;--text:#e8ebf1;--muted:#9aa3b2;--line:#333a44;--soft:#33222a}
+body{background-color:#fff;background-image:none;font-size:14px;line-height:1.6;color:var(--text)}
+html[data-theme="dark"] body{background-color:#15171c}
+a{color:var(--link)}
+/* 顶部导航：粉色斜体字标 + 分类菜单 + 搜索胶囊 + 头像 */
+header{background:rgba(255,255,255,.97);border-bottom:1px solid #e9e9e9;box-shadow:none;backdrop-filter:none}
+html[data-theme="dark"] header{background:rgba(24,27,33,.97)}
+.nav{max-width:1180px;padding:7px 16px;gap:18px;flex-wrap:nowrap;position:relative}
+.logo{font-size:27px;font-weight:800;font-style:italic;letter-spacing:-.5px;color:#f09199;gap:0}
+.logo small{display:none}
+.logo img.mark{display:none}
+.menu{gap:2px;flex:none}
+.menu>div{position:relative}
+.menu button{font-size:15px;color:var(--text);padding:5px 9px;min-height:32px;border-radius:4px;background:none;border:0;white-space:nowrap}
+.menu button:hover{color:#f09199;background:none}
+.menu button.on{color:#f09199;font-weight:700}
+.menu .nav-sep{width:1px;height:18px;background:var(--line);margin:0 7px;align-self:center}
+.search{margin-left:auto;min-height:34px;border:1px solid #ddd;border-radius:999px;padding:0 6px 0 14px;background:#fff;gap:8px;flex:0 1 330px}
+html[data-theme="dark"] .search{background:var(--card)}
+.search .search-scope{font-size:13px;color:var(--muted);border-right:1px solid var(--line);padding-right:10px;white-space:nowrap}
+.search input{min-height:32px;width:100%;font-size:13px}
+.search .search-go{border:0;background:none;min-height:30px;width:32px;padding:0;font-size:17px;color:var(--muted)}
+.search .search-go:hover{color:#f09199}
+#navAvatar{width:34px;height:34px;border-radius:50%;object-fit:cover;cursor:pointer;flex:none;border:1px solid var(--line)}
+#utilPanel{position:absolute;top:calc(100% + 8px);right:16px;width:230px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.14);padding:8px;display:none;z-index:90}
+#utilPanel.open{display:block}
+#utilPanel .menu{display:flex;flex-direction:column;align-items:stretch;gap:2px}
+#utilPanel .menu button{width:100%;text-align:left;font-size:14px;min-height:36px}
+#utilPanel .drop{position:static;box-shadow:none;border:0;background:transparent;max-height:240px}
+#utilPanel>.btn-primary,#utilPanel>.custom-btn,#utilPanel>.icon-btn{display:block;width:100%;margin-top:6px;min-height:36px;border-radius:6px;text-align:center}
+#utilPanel>.btn-primary{background:#f09199;border-color:#f09199;color:#fff}
+/* 主区 + 右侧栏 */
+.wrap{max-width:1180px;padding:0 16px 56px;grid-template-columns:minmax(0,1fr) 300px;column-gap:26px}
+#bgmSide{margin-top:18px;position:static;gap:18px}
+.hi-line{font-size:17px;font-weight:700;margin:18px 0 10px;display:flex;align-items:baseline;gap:8px}
+.hi-line b{color:var(--link)}
+.hi-line .online{margin-left:auto;font-size:12px;font-weight:400;color:var(--muted)}
+.hero{margin:0}
+.welcome{border:1px solid var(--line);border-radius:8px;padding:0;background:var(--card);background-image:none;color:var(--text);overflow:hidden}
+html[data-theme="dark"] .welcome{background:var(--card);background-image:none;color:var(--text)}
+#bgmTabs{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 14px;gap:6px}
+#bgmTabs button{font-size:14px;min-height:30px;padding:3px 15px;color:var(--text)}
+#bgmTabs button.on{background:#f09199;color:#fff}
+#bgmTabs .tab-right{font-size:12px}
+.welcome p{margin:14px 16px 0;border:1px solid var(--line);border-radius:6px;padding:10px 14px;color:var(--muted);font-size:14px;background:var(--card);opacity:1}
+.welcome .stats{margin:12px 16px 0;gap:28px;font-size:13px;color:var(--muted)}
+.welcome .stats b{display:inline;font-size:16px;color:#f09199;margin-right:5px}
+.random-btn{display:block;margin:12px 16px 16px auto;background:#f09199;color:#fff;border-radius:999px;padding:6px 26px;min-height:34px;font-weight:700;box-shadow:none}
+.random-btn:hover{background:#e06c7a;color:#fff;transform:none}
+/* 动态流 tab 栏 */
+.quick{margin:16px 0 0;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;padding:9px 14px;gap:4px;align-items:center}
+.quick button{background:none!important;color:var(--text);border:0;border-radius:999px;min-height:30px;padding:3px 15px;font-size:14px;font-weight:400}
+.quick button:hover{color:#f09199;filter:none}
+.quick button.feed-on{background:#f09199!important;color:#fff;font-weight:700}
+.quick .feed-right{margin-left:auto;color:var(--muted);font-size:12px}
+.sec-head{background:var(--card);border:1px solid var(--line);border-top:0;border-bottom:0;padding:10px 16px 2px;margin:0}
+.sec-head h2{font-size:14px;color:var(--link);font-weight:700}
+.more-btn{color:var(--muted);font-size:12px;font-weight:400}
+.filters{background:var(--card);border:1px solid var(--line);border-top:0;border-bottom:0;border-radius:0;padding:8px 16px;gap:8px;margin:0}
+.filters select,.filters button{min-height:32px;border-radius:5px;font-size:13px;padding:4px 10px}
+.filters label{min-height:32px;font-size:13px}
+.result-count{background:var(--card);border:1px solid var(--line);border-top:0;border-bottom:0;padding:4px 16px 8px;margin:0;font-size:12px}
+/* 动态流条目 */
+.grid{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px}
+.bgm-row{display:flex;gap:12px;padding:16px;border-bottom:1px solid #f0f0f0;align-items:flex-start}
+html[data-theme="dark"] .bgm-row{border-bottom-color:var(--line)}
+.bgm-row:hover{background:transparent}
+.bgm-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--line)}
+.bgm-main{flex:1;min-width:0}
+.bgm-feed-head{font-size:14px;line-height:1.5;margin-bottom:8px}
+.bgm-feed-head .who{color:var(--link);font-weight:700;cursor:pointer}
+.bgm-feed-head .act{color:var(--muted);margin:0 6px}
+.bgm-feed-head a{cursor:pointer;color:var(--link)}
+.bgm-feed-head a:hover{text-decoration:underline}
+.bgm-entry{display:flex;gap:14px;border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--card)}
+.bgm-cover{width:58px;flex:none;position:relative}
+.bgm-cover img,.bgm-cover .ph{width:58px;height:78px;object-fit:cover;border-radius:3px;display:block;background:#f3e7e9}
+.bgm-cover .ph{display:grid;place-items:center}
+.bgm-idx{position:absolute;left:0;bottom:0;background:rgba(240,145,153,.95);color:#fff;font-size:11px;padding:0 6px;border-radius:0 4px 0 3px}
+.bgm-entry-main{flex:1;min-width:0}
+.bgm-title{font-size:15px;line-height:1.45}
+.bgm-title a{color:var(--link);cursor:pointer}
+.bgm-title a:hover{text-decoration:underline}
+.bgm-cat{font-size:11px;color:#fff;background:#f09199;border-radius:3px;padding:1px 7px;margin-left:8px;vertical-align:2px}
+.bgm-info{color:var(--muted);font-size:12px;margin:3px 0 5px}
+.bgm-info .sep{margin:0 6px;color:#ddd}
+.stars{color:#f5a623;font-size:13px;letter-spacing:1px}
+.stars b{color:#e8590c;font-size:15px}
+.bgm-note{color:var(--text);font-size:14px;line-height:1.75;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:6px 0 2px}
+.bgm-row .tags{margin-top:7px;gap:5px}
+.tag{background:#f5f5f5!important;color:#888!important;border-radius:3px;font-size:12px;padding:1px 8px;min-height:22px}
+.tag:hover{color:#f09199!important}
+.bgm-meta{display:flex;align-items:center;gap:14px;margin-top:9px;color:var(--muted);font-size:12px;flex-wrap:wrap}
+.bgm-meta button{border:0;background:none;min-height:26px;padding:2px 4px;font-size:12px;color:var(--muted)}
+.bgm-meta button:hover{color:#f09199}
+.bgm-meta .heart{position:static;width:auto;height:auto;background:none;font-size:13px;color:var(--muted)}
+.bgm-meta .heart.fav{color:#f09199}
+.bgm-meta .spacer{flex:1}
+#pagination{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:16px!important}
+#pagination button,#pagination input{min-height:34px;border-radius:5px;font-size:13px}
+.empty{border:0;border-radius:0 0 8px 8px}
+/* 右侧栏 */
+.side-box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;box-shadow:none}
+.side-box h3{font-size:15px;font-weight:700;border:0;padding:0;margin-bottom:10px;color:var(--text)}
+.side-banner{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:linear-gradient(120deg,#fff5f6,#ffe9ec);cursor:pointer;position:relative;overflow:hidden}
+html[data-theme="dark"] .side-banner{background:linear-gradient(120deg,#33222a,#3a2730)}
+.side-banner .yr{font-size:22px;font-weight:800;color:#f09199;line-height:1.1}
+.side-banner .bn-name{font-size:13px;color:var(--text);margin-top:2px}
+.side-banner .bn-big{font-size:30px;font-weight:800;font-style:italic;color:#f09199;text-align:right;line-height:1.1}
+.side-banner .bn-sub{text-align:right;font-size:11px;letter-spacing:2px;color:var(--muted)}
+.side-banner .bn-link{display:block;text-align:right;font-size:12px;color:var(--muted);margin-top:8px}
+.side-intro{font-size:13px;color:var(--muted);margin-bottom:10px}
+#sideStats{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+#sideStats li{border:0;padding:0;display:block;font-size:13px}
+#sideStats li a{color:var(--text);font-weight:700;cursor:pointer;display:block}
+#sideStats li a:hover{color:#f09199}
+#sideStats li span{color:var(--muted);font-size:12px}
+#sideTags{display:block}
+#sideTags .tag{display:block;width:100%;text-align:left;background:none!important;border:0;border-bottom:1px solid #f3f3f3;border-radius:0;padding:7px 2px 7px 14px;font-size:13px;color:var(--link)!important;position:relative;min-height:32px}
+html[data-theme="dark"] #sideTags .tag{border-bottom-color:var(--line)}
+#sideTags .tag::before{content:"";position:absolute;left:2px;top:14px;width:5px;height:5px;border-radius:50%;background:#f09199}
+#sideTags .tag:hover{color:#f09199!important}
+.wall-box{position:relative;padding-left:48px}
+.wall-box::before{content:"今天";position:absolute;left:0;top:0;bottom:0;width:32px;background:#f90;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;letter-spacing:4px;border-radius:8px 0 0 8px}
+#sideWall{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+#sideWall img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:2px;cursor:pointer;display:block;background:#f3e7e9}
+#sideWall img:hover{outline:2px solid #f09199}
+.wall-note{font-size:12px;color:var(--muted);margin-top:8px}
+.board-list{list-style:none}
+.board-list li{font-size:13px;padding:5px 0;border-bottom:1px solid #f5f5f5;display:flex;gap:10px}
+html[data-theme="dark"] .board-list li{border-bottom-color:var(--line)}
+.board-list .bd{color:#f09199;flex:none;font-size:12px;padding-top:1px}
+.board-list a{color:var(--link);cursor:pointer}
+.board-list a:hover{text-decoration:underline}
+.side-promo{border-radius:8px;background:#f09199;color:#fff;padding:16px;cursor:pointer}
+.side-promo .sp-t{font-size:17px;font-weight:800}
+.side-promo .sp-s{font-size:11px;letter-spacing:2px;opacity:.9;margin-top:3px}
+.side-client{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--card)}
+.side-client .sc-t{font-size:16px;font-weight:800;color:#f09199}
+.side-client p{font-size:13px;color:var(--muted);margin:6px 0 10px}
+.side-client button{background:#f09199;border-color:#f09199;color:#fff;border-radius:999px;min-height:32px;padding:4px 18px;font-size:13px;margin-right:8px}
+.side-client button.ghost{background:var(--card);color:#f09199}
+footer{border-top:1px solid var(--line);margin-top:10px;font-size:12px;color:var(--muted)}
+@media(max-width:1024px){.wrap{grid-template-columns:minmax(0,1fr) 260px}}
+@media(max-width:900px){
+  .nav{flex-wrap:wrap;gap:10px}
+  .burger{display:block;order:2}
+  .logo{order:1}
+  .search{order:3;flex:1 1 180px}
+  #navAvatar{order:4}
+  .menu{display:none;width:100%;flex-direction:column;align-items:stretch;order:5}
+  .menu.open{display:flex}
+  .menu .nav-sep{display:none}
+  .menu button{width:100%;text-align:left}
+  .wrap{grid-template-columns:1fr}
+  #bgmSide{grid-column:1;grid-row:auto;margin-top:18px}
+  .bgm-avatar{width:34px;height:34px}
+  .bgm-entry{gap:10px;padding:10px}
+}
+</style>
+<script>
+(function(){
+  var nav=document.querySelector('.nav'),menu=document.getElementById('menu');
+  /* 顶部导航：截图式分类菜单，书籍/音乐等无数据分类点击提示 */
+  var oldMenuItems=menu?Array.prototype.slice.call(menu.children):[];
+  var util=document.createElement('div');util.id='utilPanel';
+  var utilMenu=document.createElement('nav');utilMenu.className='menu';utilMenu.style.display='flex';
+  oldMenuItems.forEach(function(d){
+    var b=d.querySelector('button');
+    if(b&&['游戏','动漫'].indexOf(b.textContent.trim())>=0)return;
+    utilMenu.appendChild(d);
+  });
+  util.appendChild(utilMenu);
+  if(nav){
+    ['.btn-primary','.custom-btn','#themeBtn'].forEach(function(sel){
+      nav.querySelectorAll(sel).forEach(function(el){util.appendChild(el)});
+    });
+    nav.appendChild(util);
+  }
+  if(menu){
+    menu.innerHTML='';
+    var items=['动画','书籍','音乐','游戏','三次元','|','人物','超展开','小组','探索'];
+    items.forEach(function(name){
+      if(name==='|'){var s=document.createElement('span');s.className='nav-sep';menu.appendChild(s);return}
+      var d=document.createElement('div'),b=document.createElement('button');
+      b.textContent=name;b.setAttribute('data-nav',name);
+      b.onclick=function(){
+        if(name==='动画')pickCategory('动漫');
+        else if(name==='游戏')pickCategory('游戏');
+        else if(name==='探索'){util.classList.toggle('open')}
+        else toast('暂无「'+name+'」数据，先逛逛动画和游戏吧');
+      };
+      d.appendChild(b);menu.appendChild(d);
+    });
+  }
+  /* 搜索胶囊：全部 + 输入 + 放大镜 */
+  var search=document.querySelector('.search');
+  if(search){
+    var scope=document.createElement('span');scope.className='search-scope';scope.textContent='全部';
+    search.insertBefore(scope,search.firstChild);
+    var go=document.createElement('button');go.type='button';go.className='search-go';go.textContent='⌕';go.title='搜索';
+    go.onclick=function(){var i=document.getElementById('searchInput');if(i){i.focus();i.dispatchEvent(new Event('input',{bubbles:true}))}};
+    search.appendChild(go);
+  }
+  /* 右上角头像：与站内头像同步，点击展开工具面板（添加/换头像/换背景/主题/备份） */
+  var logoImg=document.querySelector('.logo img.mark');
+  var avatar=document.createElement('img');avatar.id='navAvatar';avatar.alt='Naruto';avatar.title='Naruto';
+  avatar.src=logoImg?logoImg.src:'icon.jpg';
+  if(logoImg&&window.MutationObserver)new MutationObserver(function(){avatar.src=logoImg.src}).observe(logoImg,{attributes:true,attributeFilter:['src']});
+  avatar.onclick=function(e){e.stopPropagation();util.classList.toggle('open')};
+  document.addEventListener('click',function(e){if(!util.contains(e.target))util.classList.remove('open')});
+  if(nav)nav.appendChild(avatar);
+  function syncNav(){
+    if(!menu||typeof state==='undefined')return;
+    menu.querySelectorAll('button[data-nav]').forEach(function(b){
+      var n=b.getAttribute('data-nav');
+      b.classList.toggle('on',(n==='动画'&&state.category==='动漫')||(n==='游戏'&&state.category==='游戏'));
+    });
+  }
+  /* Hi! Naruto 移到面板上方，右侧显示总条数 */
+  var wrap=document.querySelector('.wrap'),hero=document.querySelector('.hero'),welcome=document.querySelector('.welcome');
+  var h1=welcome?welcome.querySelector('h1'):null;
+  if(h1&&wrap&&hero){
+    h1.className='hi-line';
+    var online=document.createElement('span');online.className='online';online.id='onlineCount';
+    h1.appendChild(online);
+    wrap.insertBefore(h1,hero);
+  }
+  var tabs=document.getElementById('bgmTabs');
+  if(tabs&&welcome)welcome.insertBefore(tabs,welcome.firstChild);
+  /* 动态流 tab 栏 */
+  var quick=document.querySelector('.quick');
+  if(quick){
+    var q1=quick.querySelector('.q1'),q3=quick.querySelector('.q3');
+    if(q1)q1.textContent='收藏';
+    if(q3)q3.textContent='最近添加';
+    function feedBtn(label,fn,on){
+      var b=document.createElement('button');b.textContent=label;if(on)b.className='feed-on';
+      b.onclick=fn;return b;
+    }
+    quick.insertBefore(feedBtn('动态',function(){resetAll()},true),quick.firstChild);
+    quick.insertBefore(feedBtn('吐槽',function(){toast('吐槽功能暂未开放')}),q1);
+    quick.insertBefore(feedBtn('进度',function(){toast('进度功能暂未开放')}),q3);
+    quick.insertBefore(feedBtn('日志',function(){toast('日志功能暂未开放')}),q3);
+    var more=feedBtn('更多',function(){var f=document.querySelector('.filters');if(f)f.scrollIntoView({behavior:'smooth',block:'center'})});
+    quick.appendChild(more);
+    var fr=document.createElement('span');fr.className='feed-right';fr.textContent='抓取';quick.appendChild(fr);
+  }
+  /* 右侧栏：年鉴横幅 / 小组话题 / 热门条目讨论 / 每日放送 / Sumomo Board / 粉色推广 */
+  var side=document.getElementById('bgmSide');
+  if(side){
+    var banner=document.createElement('div');banner.className='side-banner';banner.title='随机抽一部';
+    banner.innerHTML='<div class="yr">2026</div><div class="bn-name">资源年鉴</div><div class="bn-big">Naruto</div><div class="bn-sub">WRAPPED</div><span class="bn-link">参与讨论 »</span>';
+    banner.onclick=function(){randomPick()};
+    side.insertBefore(banner,side.firstChild);
+    var boxes=side.querySelectorAll('.side-box');
+    if(boxes[0]){
+      boxes[0].querySelector('h3').textContent='小组话题';
+      var intro=document.createElement('p');intro.className='side-intro';
+      intro.textContent='按分类逛逛你的收藏，点分类直接筛选。';
+      boxes[0].insertBefore(intro,boxes[0].querySelector('ul'));
+    }
+    if(boxes[1])boxes[1].querySelector('h3').textContent='热门条目讨论';
+    var wall=boxes[2];
+    if(wall)wall.classList.add('wall-box');
+    var today=new Date().toISOString().slice(0,10);
+    var board=document.createElement('div');board.className='side-box';
+    board.innerHTML='<h3>Sumomo Board</h3><ul class="board-list">'
+      +'<li><span class="bd">'+today+'</span><a onclick="randomPick()">来一发！！！随机抽一部</a></li>'
+      +'<li><span class="bd">'+today+'</span><a onclick="quickFav()">我的收藏</a></li>'
+      +'<li><span class="bd">'+today+'</span><a onclick="quickNew()">最近添加</a></li>'
+      +'<li><span class="bd">'+today+'</span><a onclick="openForm()">添加资源</a></li>'
+      +'<li><span class="bd">'+today+'</span><a onclick="exportJSON()">导出 JSON 备份</a></li></ul>';
+    side.appendChild(board);
+    var promo=document.createElement('div');promo.className='side-promo';promo.title='随机抽一部';
+    promo.innerHTML='<div class="sp-t">Naruto 资源库</div><div class="sp-s">PERSONAL ARCHIVE</div>';
+    promo.onclick=function(){randomPick()};
+    side.appendChild(promo);
+    var client=document.createElement('div');client.className='side-client';
+    client.innerHTML='<div class="sc-t">Naruto 收藏站</div><p>游戏、动漫都在这里，搜索、筛选、抽签随便逛。</p>';
+    var b1=document.createElement('button');b1.textContent='添加资源';b1.onclick=function(){openForm()};
+    var b2=document.createElement('button');b2.className='ghost';b2.textContent='来一发！！！';b2.onclick=function(){randomPick()};
+    client.appendChild(b1);client.appendChild(b2);
+    side.appendChild(client);
+  }
+  /* 动态流条目：头像 + Naruto 收藏了 + 内嵌条目盒 + 元信息行 */
+  window.cardHTML=function(r,idx){
+    var info=[r.platform,r.language,r.localized,r.version,r.createdAt].filter(Boolean).map(esc).join('<span class="sep">/</span>');
+    var tags=(r.tags||[]).slice(0,8).map(function(t){return '<button class="tag" onclick="pickTag(\''+esc(t)+'\')">'+esc(t)+'</button>'}).join('');
+    var av=logoImg?logoImg.src:'icon.jpg';
+    return '<article class="bgm-row'+(window.highlightId===r.id?' card-highlight':'')+'"'+(window.highlightId===r.id?' id="highlightCard"':'')+'>'
+    +'<img class="bgm-avatar" src="'+esc(av)+'" alt="Naruto">'
+    +'<div class="bgm-main">'
+    +'<div class="bgm-feed-head"><span class="who" onclick="resetAll()">Naruto</span><span class="act">'+(r.favorite?'收藏了':'收录了')+'</span><a onclick="openDetail(\''+r.id+'\')">'+esc(r.name)+'</a></div>'
+    +'<div class="bgm-entry">'
+    +'<div class="bgm-cover">'+(r.cover?'<img src="'+esc(r.cover)+'" alt="'+esc(r.name)+' 封面" loading="lazy" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src.replace(\'/r/400/\',\'/\')}else{this.outerHTML=\'<div class=ph></div>\'}">':'<div class="ph"></div>')
+    +'<span class="bgm-idx">#'+((idx||0)+1)+'</span></div>'
+    +'<div class="bgm-entry-main"><div class="bgm-title"><a onclick="openDetail(\''+r.id+'\')">'+esc(r.name)+'</a><span class="bgm-cat">'+esc(r.category||'未分类')+'</span></div>'
+    +(info?'<div class="bgm-info">'+info+'</div>':'')
+    +stars(r.rating)
+    +(r.note?'<p class="bgm-note">'+esc(r.note)+'</p>':'')
+    +(tags?'<div class="tags">'+tags+'</div>':'')
+    +'</div></div>'
+    +'<div class="bgm-meta"><button class="heart'+(r.favorite?' fav':'')+'" title="收藏" onclick="toggleFav(\''+r.id+'\')">'+(r.favorite?'♥ 已收藏':'♡ 收藏')+'</button>'
+    +'<span>'+esc(r.createdAt||'')+'</span><span>#'+((idx||0)+1)+'</span><span class="spacer"></span>'
+    +'<button onclick="openDetail(\''+r.id+'\')">详情</button>'
+    +'<button onclick="openForm(\''+r.id+'\')">编辑</button>'
+    +'<button onclick="askDelete(\''+r.id+'\')">删除</button></div>'
+    +'</div></article>';
+  };
+  var prevRender=window.render;
+  if(prevRender){window.render=function(){
+    prevRender();syncNav();
+    var oc=document.getElementById('onlineCount');
+    if(oc&&typeof resources!=='undefined')oc.textContent='共 '+resources.length+' 条收藏';
+  };}
+  syncNav();render();
+})();
+</script>
 </body>
 </html>
