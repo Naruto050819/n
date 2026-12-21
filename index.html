@@ -937,9 +937,10 @@ html[data-theme="dark"] .bgm-row{border-bottom-color:var(--line)}
 /* 右侧栏 */
 .side-box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;box-shadow:none}
 .side-box h3{font-size:15px;font-weight:700;border:0;padding:0;margin-bottom:10px;color:var(--text)}
-.side-banner{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:linear-gradient(120deg,#fff5f6,#ffe9ec);cursor:pointer;position:relative;overflow:hidden}
-html[data-theme="dark"] .side-banner{background:linear-gradient(120deg,#33222a,#3a2730)}
-.side-banner .yr{font-size:22px;font-weight:800;color:#f09199;line-height:1.1}
+.side-banner{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:#fff;cursor:pointer;position:relative;overflow:hidden}
+html[data-theme="dark"] .side-banner{background:var(--card)}
+.side-banner .yr{font-size:26px;font-weight:800;font-style:italic;color:#f09199;line-height:1.15}
+.side-banner .foryou{font-family:'Segoe Script','Brush Script MT','Comic Sans MS',cursive;font-size:30px;font-style:italic;color:var(--text);line-height:1.3;margin-top:2px}
 .side-banner .bn-name{font-size:13px;color:var(--text);margin-top:2px}
 .side-banner .bn-big{font-size:30px;font-weight:800;font-style:italic;color:#f09199;text-align:right;line-height:1.1}
 .side-banner .bn-sub{text-align:right;font-size:11px;letter-spacing:2px;color:var(--muted)}
@@ -1079,7 +1080,7 @@ footer{border-top:1px solid var(--line);margin-top:10px;font-size:12px;color:var
   var side=document.getElementById('bgmSide');
   if(side){
     var banner=document.createElement('div');banner.className='side-banner';banner.title='随机抽一部';
-    banner.innerHTML='<div class="yr">2026 资源年鉴</div>';
+    banner.innerHTML='<div class="yr">Naruto</div><div class="foryou">For you</div>';
     banner.onclick=function(){randomPick()};
     side.insertBefore(banner,side.firstChild);
     var boxes=side.querySelectorAll('.side-box');
