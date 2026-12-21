@@ -34,7 +34,7 @@ html[data-theme="dark"]{
   --shadow:0 6px 24px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box;margin:0;padding:0;font-family:"KaiTi","STKaiti","楷体",serif}
-body{font-family:"KaiTi","STKaiti","楷体",serif;background:transparent url('bg.jpg') center/cover fixed no-repeat;color:var(--text);line-height:1.55;transition:background .25s,color .25s}
+body{font-family:"KaiTi","STKaiti","楷体",serif;background:#fff;color:var(--text);line-height:1.55;transition:background .25s,color .25s}
 button,input,select,textarea{font:inherit;color:var(--text)}
 button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;padding:8px 16px}
 button:hover{border-color:var(--primary);color:var(--primary)}
@@ -64,8 +64,8 @@ header{position:sticky;top:0;z-index:60;background:transparent;border-bottom:1px
 .burger{display:none}
 /* ===== 首页横幅 ===== */
 .hero{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin:26px 0 18px}
-.welcome{border-radius:20px;padding:34px 32px;color:#26324a;background:transparent url('bg.jpg') center/cover no-repeat}
-html[data-theme="dark"] .welcome{color:#eef1ff;background:transparent url('bg.jpg') center/cover no-repeat}
+.welcome{border-radius:20px;padding:34px 32px;color:#26324a;background:#fff}
+html[data-theme="dark"] .welcome{color:#eef1ff;background:var(--card)}
 .welcome h1{font-size:30px;margin-bottom:8px}
 .welcome p{opacity:.85;margin-bottom:18px}
 .welcome .stats{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:20px;font-size:14px}
@@ -156,7 +156,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 20px 40p
   .welcome{padding:26px 22px}.welcome h1{font-size:24px}
 }
 @media(max-width:520px){.grid{gap:12px}.card-body{padding:12px}.card-body h3{font-size:15px}.card-actions{flex-wrap:wrap}.logo small{display:none}}
-.logo img.mark{object-fit:cover;background:transparent}.welcome{background-image:url('bg.jpg');background-size:cover;background-position:center}html[data-theme="dark"] .welcome{background-image:url('bg.jpg')}</style>
+.logo img.mark{object-fit:cover;background:transparent}.welcome{background-image:none}html[data-theme="dark"] .welcome{background-image:none}</style>
 </head>
 <body>
 <header>
@@ -513,7 +513,6 @@ render();
 <style>
 .custom-btn{padding:0 14px;border-radius:999px;white-space:nowrap}
 .logo img.mark{cursor:pointer}
-  .welcome{background-image:url('bg.jpg')!important;background-size:cover;background-position:center}
 </style>
 <input type="file" id="avatarFile" accept="image/*" hidden>
 <input type="file" id="bgFile" accept="image/*" hidden>
@@ -522,8 +521,8 @@ render();
 var AV='naruto_avatar',BG='naruto_bg';
 function msg(t){if(window.toast)toast(t);else alert(t)}
 function applyAvatar(v){var img=document.querySelector('.logo img.mark');if(img)img.src=v||'icon.jpg';var ic=document.querySelector('link[rel="icon"]');if(ic)ic.href=v||'icon.jpg'}
-function applyBg(v){document.body.style.backgroundImage=v?('url("'+v+'")'):''}
-try{applyAvatar(localStorage.getItem(AV));applyBg(localStorage.getItem(BG))}catch(e){}
+function applyBg(v){document.body.style.backgroundImage=v?('url("'+v+'")'):'none';if(!v)document.body.style.backgroundColor='#fff'}
+try{applyAvatar(localStorage.getItem(AV));if(!localStorage.getItem('naruto_bg_white_v1')){localStorage.removeItem(BG);localStorage.setItem('naruto_bg_white_v1','1')}applyBg(localStorage.getItem(BG))}catch(e){applyBg(null)}
 var theme=document.getElementById('themeBtn');
 var avInput=document.getElementById('avatarFile'),bgInput=document.getElementById('bgFile');
 function mk(label,title,fn){var b=document.createElement('button');b.type='button';b.className='custom-btn';b.textContent=label;b.title=title;b.onclick=fn;if(theme&&theme.parentNode)theme.parentNode.insertBefore(b,theme);else document.querySelector('.nav').appendChild(b)}
@@ -764,10 +763,6 @@ html[data-theme="dark"] .welcome{background-color:rgba(24,27,33,.92)}
 #bgmSide{margin-top:16px}
 .side-box{border-radius:6px}
 .side-box h3{font-size:15px;color:var(--text)}
-#sideWall{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-#sideWall img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:3px;cursor:pointer;display:block;background:#e8eef2}
-#sideWall img:hover{outline:2px solid var(--primary)}
-.wall-note{color:var(--muted);font-size:12px;margin-top:8px}
 #pagination{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px}
 #pagination button{border-radius:6px}
 @media(max-width:860px){
@@ -830,37 +825,9 @@ html[data-theme="dark"] .welcome{background-color:rgba(24,27,33,.92)}
     +'</article>';
   };
 
-  // 右侧栏加「每日放送」封面墙（按日期种子随机，点开详情）
-  var side=document.getElementById('bgmSide');
-  var wallBox=null;
-  if(side){
-    wallBox=document.createElement('div');wallBox.className='side-box';
-    wallBox.innerHTML='<h3>每日放送</h3><div id="sideWall"></div><p class="wall-note" id="wallNote"></p>';
-    side.appendChild(wallBox);
-  }
-  var wallKey='';
-  function fillWall(){
-    if(!wallBox||typeof resources==='undefined'||!resources.length)return;
-    var today=new Date().toISOString().slice(0,10);
-    var k=today+'|'+resources.length;
-    if(k===wallKey)return;wallKey=k;
-    var seed=0;for(var i=0;i<today.length;i++)seed=(seed*31+today.charCodeAt(i))>>>0;
-    function rnd(){seed=(seed*1103515245+12345)>>>0;return seed/4294967296}
-    var pool=resources.filter(function(r){return r.cover});
-    var picked=[],used={};
-    for(var n=0;n<12&&pool.length;n++){
-      var r=pool[Math.floor(rnd()*pool.length)];
-      if(used[r.id])continue;used[r.id]=1;picked.push(r);
-    }
-    document.getElementById('sideWall').innerHTML=picked.map(function(r){
-      return '<img src="'+esc(r.cover)+'" alt="'+esc(r.name)+'" title="'+esc(r.name)+'" loading="lazy" referrerpolicy="no-referrer" onclick="openDetail(\''+r.id+'\')" onerror="this.style.visibility=\'hidden\'">';
-    }).join('');
-    document.getElementById('wallNote').textContent='每日放送 '+today+' · 今日推荐 '+picked.length+' 部，点封面看详情';
-  }
-
   var prevRender=window.render;
-  if(prevRender){window.render=function(){prevRender();syncTabs();fillWall()};}
-  document.getElementById('secTitle').textContent='全部条目';syncTabs();fillWall();render();
+  if(prevRender){window.render=function(){prevRender();syncTabs()};}
+  document.getElementById('secTitle').textContent='全部条目';syncTabs();render();
 })();
 </script>
 <style>
@@ -988,12 +955,6 @@ html[data-theme="dark"] .side-banner{background:linear-gradient(120deg,#33222a,#
 html[data-theme="dark"] #sideTags .tag{border-bottom-color:var(--line)}
 #sideTags .tag::before{content:"";position:absolute;left:2px;top:14px;width:5px;height:5px;border-radius:50%;background:#f09199}
 #sideTags .tag:hover{color:#f09199!important}
-.wall-box{position:relative;padding-left:48px}
-.wall-box::before{content:"今天";position:absolute;left:0;top:0;bottom:0;width:32px;background:#f90;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;letter-spacing:4px;border-radius:8px 0 0 8px}
-#sideWall{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
-#sideWall img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:2px;cursor:pointer;display:block;background:#f3e7e9}
-#sideWall img:hover{outline:2px solid #f09199}
-.wall-note{font-size:12px;color:var(--muted);margin-top:8px}
 .board-list{list-style:none}
 .board-list li{font-size:13px;padding:5px 0;border-bottom:1px solid #f5f5f5;display:flex;gap:10px}
 html[data-theme="dark"] .board-list li{border-bottom-color:var(--line)}
@@ -1114,11 +1075,11 @@ footer{border-top:1px solid var(--line);margin-top:10px;font-size:12px;color:var
     quick.appendChild(more);
     var fr=document.createElement('span');fr.className='feed-right';fr.textContent='抓取';quick.appendChild(fr);
   }
-  /* 右侧栏：年鉴横幅 / 小组话题 / 热门条目讨论 / 每日放送 / Sumomo Board / 粉色推广 */
+  /* 右侧栏：年鉴横幅 / 收藏统计 / 热门标签 */
   var side=document.getElementById('bgmSide');
   if(side){
     var banner=document.createElement('div');banner.className='side-banner';banner.title='随机抽一部';
-    banner.innerHTML='<div class="yr">2026</div><div class="bn-name">资源年鉴</div><div class="bn-big">Naruto</div><div class="bn-sub">WRAPPED</div><span class="bn-link">参与讨论 »</span>';
+    banner.innerHTML='<div class="yr">2026 资源年鉴</div>';
     banner.onclick=function(){randomPick()};
     side.insertBefore(banner,side.firstChild);
     var boxes=side.querySelectorAll('.side-box');
@@ -1129,8 +1090,6 @@ footer{border-top:1px solid var(--line);margin-top:10px;font-size:12px;color:var
       boxes[0].insertBefore(intro,boxes[0].querySelector('ul'));
     }
     if(boxes[1])boxes[1].querySelector('h3').textContent='热门条目讨论';
-    var wall=boxes[2];
-    if(wall)wall.classList.add('wall-box');
     var today=new Date().toISOString().slice(0,10);
     var board=document.createElement('div');board.className='side-box';
     board.innerHTML='<h3>Sumomo Board</h3><ul class="board-list">'
@@ -1222,9 +1181,6 @@ footer{border-top:1px solid var(--line);margin-top:10px;font-size:12px;color:var
 .detail-main{flex:1;min-width:240px}
 .feed-entry .tl-text{margin:8px 0 0;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
 .feed-entry .tl-time{color:var(--muted);font-size:12px}
-.cal-days{display:flex;gap:2px;margin:6px 0;flex-wrap:wrap}
-.cal-days button{flex:1;min-height:28px;padding:2px 0;border:1px solid var(--line);background:var(--card);border-radius:4px;cursor:pointer;font-size:12px;white-space:nowrap}
-.cal-days button.on{background:#f09199;color:#fff;border-color:#f09199;font-weight:700}
 .filters select.bgm-extra{min-height:32px}
 </style>
 <script>
@@ -1455,57 +1411,6 @@ footer{border-top:1px solid var(--line);margin-top:10px;font-size:12px;color:var
     yearsFilled=true;
   }
 
-  /* ---------- 每日放送：Bangumi 真实放送表 ---------- */
-  var calData=null,calDay=(new Date().getDay()+6)%7+1; /* Mon=1..Sun=7 */
-  function applyCalendar(){
-    if(!calData)return;
-    var wall=document.getElementById('sideWall'),note=document.getElementById('wallNote');
-    if(!wall)return;
-    var day=calData.find(function(d){return d.weekday&&d.weekday.id===calDay});
-    if(!day||!day.items||!day.items.length)return;
-    var marker='cal-'+calDay+'-'+day.items.length;
-    if(wall.dataset.marker===marker&&note&&note.textContent.indexOf('今日放送')>=0)return;
-    wall.dataset.marker=marker;
-    wall.innerHTML=day.items.slice(0,16).map(function(it){
-      var img=it.images&&(it.images.common||it.images.large||it.images.medium||'');
-      img=String(img).replace(/^http:/,'https:');
-      var name=it.name_cn||it.name||'';
-      return '<img src="'+esc(img)+'" alt="'+esc(name)+'" title="'+esc(name)+'" loading="lazy" referrerpolicy="no-referrer" '
-        +'onclick="bgmCalOpen('+it.id+')" onerror="this.style.visibility=\'hidden\'">';
-    }).join('');
-    if(note)note.textContent='每日放送 '+day.weekday.cn+' · 今日放送 '+day.items.length+' 部，点封面看详情';
-    var box=wall.closest('.side-box');
-    if(box&&!box.querySelector('.cal-days')){
-      var days=document.createElement('div');days.className='cal-days';
-      days.innerHTML=['一','二','三','四','五','六','日'].map(function(c,i){
-        return '<button data-d="'+(i+1)+'" onclick="bgmCalDay('+(i+1)+')">周'+c+'</button>'}).join('');
-      wall.parentNode.insertBefore(days,wall);
-    }
-    if(box)box.querySelectorAll('.cal-days button').forEach(function(b){
-      b.classList.toggle('on',+b.dataset.d===calDay)});
-  }
-  window.bgmCalDay=function(d){calDay=d;var w=document.getElementById('sideWall');if(w)w.dataset.marker='';applyCalendar()};
-  window.bgmCalOpen=function(bgmId){
-    var r=byId('bgm-'+bgmId);
-    if(r)openDetail(r.id);
-    else window.open('https://bgm.tv/subject/'+bgmId,'_blank','noopener');
-  };
-  function loadCalendar(){
-    var today=new Date().toISOString().slice(0,10);
-    try{var c=JSON.parse(localStorage.getItem('naruto_bgm_calendar')||'null');
-      if(c&&c.date===today&&Array.isArray(c.data)){calData=c.data;applyCalendar();return}}catch(e){}
-    fetch('https://api.bgm.tv/calendar',{headers:{'Accept':'application/json'}})
-      .then(function(res){if(!res.ok)throw new Error(res.status);return res.json()})
-      .then(function(data){
-        if(!Array.isArray(data)||!data.length)throw new Error('empty');
-        calData=data;
-        try{localStorage.setItem('naruto_bgm_calendar',JSON.stringify({date:today,data:data}))}catch(e){}
-        var w=document.getElementById('sideWall');if(w)w.dataset.marker='';
-        applyCalendar();
-      })
-      .catch(function(){/* 抓不到保留随机封面墙回退 */});
-  }
-
   /* ---------- render 后处理 ---------- */
   var prevRender=window.render;
   window.render=function(){
@@ -1513,9 +1418,7 @@ footer{border-top:1px solid var(--line);margin-top:10px;font-size:12px;color:var
     fillYears();
     if(feedMode)feedListHTML();
     else{var pag=document.getElementById('pagination');if(pag)pag.style.display='flex'}
-    applyCalendar();
   };
-  loadCalendar();
   render();
 })();
 </script>
