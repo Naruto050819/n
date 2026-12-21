@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": 1797853508151,
+  "updatedAt": 1797853510623,
   "overlay": {
     "favorites": {},
     "upserts": {},
@@ -16,7 +16,7 @@
       },
       "bgm-324": {
         "score": 10,
-        "updatedAt": 1797853508150,
+        "updatedAt": 1797853510623,
         "ep": 14,
         "status": "doing",
         "totalEp": 0
