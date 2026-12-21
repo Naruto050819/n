@@ -370,7 +370,7 @@ function render(){
 }
 function cardHTML(r,idx){
   return '<article class="card'+(window.highlightId===r.id?' card-highlight':'')+'"'+(window.highlightId===r.id?' id="highlightCard"':'')+'><div style="padding:8px 12px 0;color:var(--muted);font-size:13px">#'+((idx||0)+1)+'</div>'
-  +'<div class="cover">'+(r.cover?'<img src="'+esc(r.cover)+'" alt="'+esc(r.name)+' 封面" loading="lazy" onerror="this.outerHTML=\'<div class=ph></div>\'">':'<div class="ph"></div>')
+  +'<div class="cover">'+(r.cover?'<img src="'+esc(r.cover)+'" alt="'+esc(r.name)+' 封面" loading="lazy" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src.replace(\'/r/400/\',\'/\')}else{this.outerHTML=\'<div class=ph></div>\'}">':'<div class="ph"></div>')
   +'<span class="cat-badge">'+esc(r.category||'未分类')+'</span>'
   +'<button class="heart'+(r.favorite?' fav':'')+'" title="收藏" onclick="toggleFav(\''+r.id+'\')">'+(r.favorite?'♥':'♡')+'</button></div>'
   +'<div class="card-body"><h3 onclick="openDetail(\''+r.id+'\')">'+esc(r.name)+'</h3>'+stars(r.rating)
@@ -461,7 +461,7 @@ function toggleFav(id){var r=byId(id);r.favorite=!r.favorite;save();render();toa
 function openDetail(id){
   var r=byId(id);if(!r)return;
   $('detailBody').innerHTML=
-    (r.cover?'<img class="detail-cover" src="'+esc(r.cover)+'" alt="" onerror="this.remove()">':'')
+    (r.cover?'<img class="detail-cover" src="'+esc(r.cover)+'" alt="" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src.replace(\'/r/400/\',\'/\')}else{this.remove()}">':'')
     +'<h2 style="margin-bottom:4px">'+esc(r.name)+' <button class="heart'+(r.favorite?' fav':'')+'" style="position:static;background:var(--soft)" onclick="toggleFav(\''+r.id+'\');openDetail(\''+r.id+'\')">'+(r.favorite?'♥':'♡')+'</button></h2>'
     +stars(r.rating)
     +'<div class="tags" style="margin-top:10px">'+(r.tags||[]).map(function(t){return '<span class="tag" style="'+tagStyle(t)+'">'+esc(t)+'</span>'}).join('')+'</div>'
@@ -621,7 +621,6 @@ html[data-theme="dark"] header{background:rgba(24,27,33,.92)}
 .side-box li:last-child{border-bottom:0}
 .side-box a{cursor:pointer;color:var(--text)}
 .side-box a:hover{color:var(--primary)}
-.side-score{color:#f09199;font-weight:700;flex:none}
 .hero{grid-template-columns:1fr;margin-top:26px}
 .welcome{border-radius:6px;padding:22px 26px}
 .welcome h1{font-size:24px}
@@ -667,10 +666,9 @@ html[data-theme="dark"] .tag{background:#2c333d!important;color:#aeb6c2!importan
     if(window.currentPage!==undefined)currentPage=1;
     syncControls();render();scrollToGrid();
   };
-  // 右侧栏：统计 / 高分榜 / 热门标签
+  // 右侧栏：统计 / 热门标签
   var side=document.createElement('aside');side.id='bgmSide';
   side.innerHTML='<div class="side-box"><h3>收藏统计</h3><ul id="sideStats"></ul></div>'
-    +'<div class="side-box"><h3>高分榜</h3><ul id="sideTop"></ul></div>'
     +'<div class="side-box"><h3>热门标签</h3><div class="tags" id="sideTags"></div></div>';
   var wrap=document.querySelector('.wrap');
   if(wrap)wrap.appendChild(side);
@@ -683,9 +681,6 @@ html[data-theme="dark"] .tag{background:#2c333d!important;color:#aeb6c2!importan
     document.getElementById('sideStats').innerHTML=Object.keys(cats).map(function(c){
       return '<li><a onclick="pickCategory(\''+c+'\')">'+c+'</a><span>'+cats[c]+'</span></li>'}).join('')
       +'<li><span>全部</span><span>'+resources.length+'</span></li>';
-    var top=resources.slice().sort(function(a,b){return b.rating-a.rating}).slice(0,10);
-    document.getElementById('sideTop').innerHTML=top.map(function(r){
-      return '<li><a onclick="openDetail(\''+r.id+'\')">'+esc(r.name)+'</a><span class="side-score">'+Number(r.rating).toFixed(1)+'</span></li>'}).join('');
     var tc={};resources.forEach(function(r){(r.tags||[]).forEach(function(t){tc[t]=(tc[t]||0)+1})});
     var tags=Object.keys(tc).sort(function(a,b){return tc[b]-tc[a]}).slice(0,24);
     document.getElementById('sideTags').innerHTML=tags.map(function(t){
