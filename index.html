@@ -1697,36 +1697,75 @@ html[data-theme="dark"] .dp-ep button{background:var(--card)}
   function slabel(r,k){var s=STATUS.find(function(x){return x[0]===k});return s?(r.category==='游戏'?s[2]:s[1]):k}
   function yearOf(r){var m=String(r.note||'').match(/(19|20)\d{2}/);return m?m[0]:''}
   function imgTag(src,cls){return src?'<img class="'+cls+'" src="'+esc(src)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src.replace(\'/r/400/\',\'/\')}else{this.style.visibility=\'hidden\'}">':''}
-  /* ===== 系统返回键/浏览器后退：详情页与角色页各占一层历史记录 ===== */
+  /* ===== 系统返回键/浏览器后退：详情/角色各占一层历史，URL hash 同步变化 =====
+     旧版 pushState 用同 URL，部分安卓浏览器/WebView 会合并同 URL 记录，返回直接退出整个界面；
+     改为 #/detail/<id>、#/char/<id>/<idx>，popstate 与 hashchange 双保险，back 无效时兜底强制关闭。 */
   if('scrollRestoration' in history)history.scrollRestoration='manual';
-  if(history.state&&history.state.dp){try{history.replaceState({dp:null},'',location.href)}catch(e){}}
-  var curCharIdx=null;
-  function dpState(){return (history.state&&history.state.dp)?history.state:null}
-  function dpPush(st){try{history.pushState(st,'',location.href)}catch(e){}}
+  var curCharIdx=null,listScrollY=0;
+  function dpBase(){return location.pathname+location.search}
+  function dpHash(st){
+    if(!st||!st.dp)return '';
+    if(st.dp==='char')return '#/char/'+encodeURIComponent(st.id)+'/'+st.idx;
+    return '#/detail/'+encodeURIComponent(st.id);
+  }
+  function dpParseHash(){
+    var m=/^#\/detail\/(.+)$/.exec(location.hash);
+    if(m)return {dp:'detail',id:decodeURIComponent(m[1])};
+    m=/^#\/char\/(.+)\/(\d+)$/.exec(location.hash);
+    if(m)return {dp:'char',id:decodeURIComponent(m[1]),idx:parseInt(m[2],10)};
+    return null;
+  }
+  /* 刷新/深链落在详情 hash 上：数据未加载完无法还原，重置为列表，避免状态错乱 */
+  if((history.state&&history.state.dp)||dpParseHash()){try{history.replaceState({dp:null},'',dpBase())}catch(e){}}
+  function dpState(){return (history.state&&history.state.dp)?history.state:dpParseHash()}
+  function dpPush(st){try{history.pushState(st,'',dpBase()+dpHash(st))}catch(e){location.hash=dpHash(st)}}
   function dpSaveScroll(){
     var st=dpState();
     try{
-      if(st)history.replaceState(Object.assign({},st,{scroll:page.scrollTop}),'',location.href);
-      else history.replaceState({dp:null,scroll:window.scrollY},'',location.href);
+      if(st)history.replaceState(Object.assign({},st,{scroll:page.scrollTop}),'',dpBase()+dpHash(st));
+      else{listScrollY=window.scrollY;history.replaceState({dp:null,scroll:listScrollY},'',dpBase());}
     }catch(e){}
   }
   function hideDetailPage(){page.classList.remove('open');page.innerHTML='';curId=null;curCharIdx=null;document.body.style.overflow=''}
+  function dpBack(fallback){
+    var hashBefore=location.hash;
+    history.back();
+    setTimeout(function(){
+      if(location.hash===hashBefore&&page.classList.contains('open')){
+        try{history.replaceState({dp:null},'',dpBase())}catch(e){}
+        fallback();
+      }
+    },400);
+  }
   window.closeDetailPage=function(){
-    if(dpState()){history.back();return;}
+    if(dpState()){dpBack(hideDetailPage);return;}
     hideDetailPage();
   };
-  window.addEventListener('popstate',function(e){
-    var st=e.state;
-    if(st&&st.dp==='detail'){renderDetail(st.id,st.scroll||0);return;}
-    if(st&&st.dp==='char'){
-      if(curId!==st.id||!curChars.length)renderDetail(st.id,0);
-      renderCharacter(st.idx);
-      return;
+  function dpApplyNav(st,scroll){
+    if(st&&st.dp==='detail'){
+      if(curId===st.id&&curCharIdx===null&&page.classList.contains('open'))return;
+      renderDetail(st.id,scroll||0);return;
     }
-    var wasOpen=page.classList.contains('open');
-    hideDetailPage();
-    if(wasOpen&&!window.__dpSkipScroll)window.scrollTo(0,(st&&st.scroll)||0);
-    window.__dpSkipScroll=0;
+    if(st&&st.dp==='char'){
+      if(curId===st.id&&curCharIdx===st.idx&&page.classList.contains('open'))return;
+      if(curId!==st.id||!curChars.length)renderDetail(st.id,0);
+      renderCharacter(st.idx);return;
+    }
+    if(page.classList.contains('open')){
+      hideDetailPage();
+      if(!window.__dpSkipScroll)window.scrollTo(0,scroll||0);
+      window.__dpSkipScroll=0;
+    }
+  }
+  window.addEventListener('popstate',function(e){
+    var st=(e.state&&e.state.dp)?e.state:dpParseHash();
+    dpApplyNav(st,(e.state&&e.state.scroll)||listScrollY);
+  });
+  window.addEventListener('hashchange',function(){
+    /* popstate 已处理时幂等跳过；只触发 hashchange 的 WebView 靠它关闭/打开 */
+    var st=dpParseHash();
+    if(!st&&page.classList.contains('open'))dpApplyNav(null,listScrollY);
+    else if(st)dpApplyNav(st,0);
   });
   function collectBox(r){
     var m=mine(r.id);
@@ -1783,7 +1822,7 @@ html[data-theme="dark"] .dp-ep button{background:var(--card)}
     page.scrollTop=0;
   }
   window.dpShowCharacter=function(i){if(!curChars[i])return;dpSaveScroll();dpPush({dp:'char',id:curId,idx:i});renderCharacter(i)};
-  window.dpBackToWork=function(){var st=dpState();if(st&&st.dp==='char')history.back();else if(curId)window.openDetail(curId)};
+  window.dpBackToWork=function(){var st=dpState();if(st&&st.dp==='char')dpBack(function(){if(curId)renderDetail(curId,0)});else if(curId)window.openDetail(curId)};
   function relHTML(list){
     if(!list||!list.length)return '<p class="dp-loading">暂无关联条目</p>';
     return '<div class="dp-rel">'+list.slice(0,24).map(function(s){
