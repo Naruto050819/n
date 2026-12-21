@@ -285,7 +285,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 20px 40p
 <script>
 /* ===== 数据层：localStorage 持久化 ===== */
 var LS_KEY='naruto_resources_v1';
-var CATEGORIES=['游戏','动漫','电影','电视剧','电子书','漫画','音乐','软件','课程','其他'];
+var CATEGORIES=['游戏','动漫','书籍','漫画','音乐','三次元','电影','电视剧','电子书','软件','课程','其他'];
 var PLATFORMS=['PC','Switch','PlayStation','Xbox','Android','iOS','网页','其他'];
 /* 预置 8 条示例（首次打开时写入） */
 function examples(){return [
@@ -313,7 +313,7 @@ function stars(r){var full=Math.round(r),s='';for(var i=1;i<=5;i++)s+='<span cla
 /* 标签彩色胶囊：按文字哈希取色 */
 var TAG_COLORS=[['#e8f1ff','#1677ff'],['#ffe8ee','#e0355f'],['#fff1e0','#d97a00'],['#e2f8ec','#0a9d5c'],['#f0e8ff','#7a4de0'],['#e0f7f7','#0a8a8a']];
 function tagStyle(t){var h=0;for(var i=0;i<t.length;i++)h+=t.charCodeAt(i);var c=TAG_COLORS[h%TAG_COLORS.length];return 'background:'+c[0]+';color:'+c[1]}
-function uniq(key){var s={};resources.forEach(function(r){if(key==='tags'){(r.tags||[]).forEach(function(t){s[t]=1})}else if(r[key])s[r[key]]=1});return Object.keys(s).sort()}
+function uniq(key){var s={};resources.forEach(function(r){if(key==='tags'){if(state.category&&r.category!==state.category)return;(r.tags||[]).forEach(function(t){s[t]=1})}else if(r[key])s[r[key]]=1});return Object.keys(s).sort()}
 function byId(id){return resources.find(function(r){return r.id===id})}
 
 /* ===== 筛选 / 搜索 / 排序 ===== */
@@ -402,7 +402,7 @@ function randomPick(){if(!resources.length)return toast('还没有资源，先�
 
 /* ===== 筛选控件事件 ===== */
 $('searchInput').addEventListener('input',function(e){state.q=e.target.value;render()});
-$('fCategory').onchange=function(e){state.category=e.target.value;render()};
+$('fCategory').onchange=function(e){state.category=e.target.value;state.tag='';render()};
 $('fTag').onchange=function(e){state.tag=e.target.value;render()};
 $('fPlatform').onchange=function(e){state.platform=e.target.value;render()};
 $('fLanguage').onchange=function(e){state.language=e.target.value;render()};
@@ -674,13 +674,13 @@ html[data-theme="dark"] .tag{background:#2c333d!important;color:#aeb6c2!importan
   var sideKey='';
   function fillSide(){
     if(typeof resources==='undefined'||!resources.length)return;
-    var k=resources.length+'|'+resources.filter(function(r){return r.favorite}).length;
+    var k=resources.length+'|'+resources.filter(function(r){return r.favorite}).length+'|'+(typeof state!=='undefined'?state.category:'');
     if(k===sideKey)return;sideKey=k;
     var cats={};resources.forEach(function(r){cats[r.category]=(cats[r.category]||0)+1});
     document.getElementById('sideStats').innerHTML=Object.keys(cats).map(function(c){
       return '<li><a onclick="pickCategory(\''+c+'\')">'+c+'</a><span>'+cats[c]+'</span></li>'}).join('')
       +'<li><span>全部</span><span>'+resources.length+'</span></li>';
-    var tc={};resources.forEach(function(r){(r.tags||[]).forEach(function(t){tc[t]=(tc[t]||0)+1})});
+    var tc={},curCat=(typeof state!=='undefined'?state.category:'');resources.forEach(function(r){if(curCat&&r.category!==curCat)return;(r.tags||[]).forEach(function(t){tc[t]=(tc[t]||0)+1})});var sideTagsEl=document.getElementById('sideTags'),sideBox=sideTagsEl?sideTagsEl.closest('.side-box'):null,sideH=sideBox?sideBox.querySelector('h3'):null;if(sideH)sideH.textContent='热门标签'+(curCat?' · '+curCat:'');
     var tags=Object.keys(tc).sort(function(a,b){return tc[b]-tc[a]}).slice(0,24);
     document.getElementById('sideTags').innerHTML=tags.map(function(t){
       return '<button class="tag" onclick="pickTag(\''+esc(t)+'\')">'+esc(t)+' '+tc[t]+'</button>'}).join('');
@@ -780,19 +780,19 @@ html[data-theme="dark"] .welcome{background-color:rgba(24,27,33,.92)}
   var h1=document.querySelector('.welcome h1');
   if(h1)h1.innerHTML='Hi! <b>Naruto</b>';
   var wp=document.querySelector('.welcome p');
-  if(wp)wp.textContent='游戏、动漫都在这里，搜索、筛选、抽签，随便逛。';
+  if(wp)wp.textContent='游戏、动漫、书籍、漫画、音乐、三次元都在这里，搜索、筛选、抽签，随便逛。';
 
   // 分类 tab：全部 / 游戏 / 动漫（插在区块标题前）
   var sec=document.querySelector('.sec-head');
   var tabs=document.createElement('div');tabs.id='bgmTabs';
-  tabs.innerHTML='<button data-cat="">全部</button><button data-cat="游戏">游戏</button><button data-cat="动漫">动漫</button>'
+  tabs.innerHTML='<button data-cat="">全部</button><button data-cat="游戏">游戏</button><button data-cat="动漫">动漫</button><button data-cat="书籍">书籍</button><button data-cat="漫画">漫画</button><button data-cat="音乐">音乐</button><button data-cat="三次元">三次元</button>'
     +'<button data-cat="__fav">我的收藏</button><span class="tab-right" id="tabCount"></span>';
   if(sec&&sec.parentNode)sec.parentNode.insertBefore(tabs,sec);
   tabs.addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
     var c=b.getAttribute('data-cat');
     if(c==='__fav'){state.category='';state.favOnly=true;document.getElementById('secTitle').textContent='我的收藏';}
-    else{state.category=c;state.favOnly=false;document.getElementById('secTitle').textContent=c||'全部条目';}
+    else{state.category=c;state.tag='';state.favOnly=false;document.getElementById('secTitle').textContent=c||'全部条目';}
     if(window.currentPage!==undefined)currentPage=1;
     syncControls();render();
   });
@@ -1017,8 +1017,11 @@ footer{border-top:1px solid var(--line);margin-top:10px;font-size:12px;color:var
       b.onclick=function(){
         if(name==='动画')pickCategory('动漫');
         else if(name==='游戏')pickCategory('游戏');
+        else if(name==='书籍')pickCategory('书籍');
+        else if(name==='音乐')pickCategory('音乐');
+        else if(name==='三次元')pickCategory('三次元');
         else if(name==='探索'){util.classList.toggle('open')}
-        else toast('暂无「'+name+'」数据，先逛逛动画和游戏吧');
+        else toast('暂无「'+name+'」数据，先逛逛其他分类吧');
       };
       d.appendChild(b);menu.appendChild(d);
     });
@@ -1044,7 +1047,7 @@ footer{border-top:1px solid var(--line);margin-top:10px;font-size:12px;color:var
     if(!menu||typeof state==='undefined')return;
     menu.querySelectorAll('button[data-nav]').forEach(function(b){
       var n=b.getAttribute('data-nav');
-      b.classList.toggle('on',(n==='动画'&&state.category==='动漫')||(n==='游戏'&&state.category==='游戏'));
+      b.classList.toggle('on',(n==='动画'&&state.category==='动漫')||(n==='游戏'&&state.category==='游戏')||(n==='书籍'&&state.category==='书籍')||(n==='音乐'&&state.category==='音乐')||(n==='三次元'&&state.category==='三次元'));
     });
   }
   /* Hi! Naruto 移到面板上方，右侧显示总条数 */
