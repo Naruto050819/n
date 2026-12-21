@@ -285,7 +285,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 20px 40p
 <script>
 /* ===== 数据层：localStorage 持久化 ===== */
 var LS_KEY='naruto_resources_v1';
-var CATEGORIES=['游戏','动漫','书籍','漫画','音乐','三次元','电影','电视剧','电子书','软件','课程','其他'];
+var CATEGORIES=['游戏','动漫','书籍','漫画','音乐','三次元','人物','电影','电视剧','电子书','软件','课程','其他'];
 var PLATFORMS=['PC','Switch','PlayStation','Xbox','Android','iOS','网页','其他'];
 /* 预置 8 条示例（首次打开时写入） */
 function examples(){return [
@@ -912,12 +912,12 @@ html[data-theme="dark"] .welcome{background-color:rgba(24,27,33,.92)}
   var h1=document.querySelector('.welcome h1');
   if(h1)h1.innerHTML='Hi! <b>Naruto</b>';
   var wp=document.querySelector('.welcome p');
-  if(wp)wp.textContent='游戏、动漫、书籍、漫画、音乐、三次元都在这里，搜索、筛选、抽签，随便逛。';
+  if(wp)wp.textContent='游戏、动漫、书籍、漫画、音乐、三次元、人物都在这里，搜索、筛选、抽签，随便逛。';
 
   // 分类 tab：全部 / 游戏 / 动漫（插在区块标题前）
   var sec=document.querySelector('.sec-head');
   var tabs=document.createElement('div');tabs.id='bgmTabs';
-  tabs.innerHTML='<button data-cat="">全部</button><button data-cat="游戏">游戏</button><button data-cat="动漫">动漫</button><button data-cat="书籍">书籍</button><button data-cat="漫画">漫画</button><button data-cat="音乐">音乐</button><button data-cat="三次元">三次元</button>'
+  tabs.innerHTML='<button data-cat="">全部</button><button data-cat="游戏">游戏</button><button data-cat="动漫">动漫</button><button data-cat="书籍">书籍</button><button data-cat="漫画">漫画</button><button data-cat="音乐">音乐</button><button data-cat="三次元">三次元</button><button data-cat="人物">人物</button>'
     +'<button data-cat="__fav">我的收藏</button><span class="tab-right" id="tabCount"></span>';
   if(sec&&sec.parentNode)sec.parentNode.insertBefore(tabs,sec);
   tabs.addEventListener('click',function(e){
@@ -1152,6 +1152,7 @@ footer{border-top:1px solid var(--line);margin-top:10px;font-size:12px;color:var
         else if(name==='书籍')pickCategory('书籍');
         else if(name==='音乐')pickCategory('音乐');
         else if(name==='三次元')pickCategory('三次元');
+        else if(name==='人物')pickCategory('人物');
         else toast('暂无「'+name+'」数据，先逛逛其他分类吧');
       };
       d.appendChild(b);menu.appendChild(d);
@@ -1178,7 +1179,7 @@ footer{border-top:1px solid var(--line);margin-top:10px;font-size:12px;color:var
     if(!menu||typeof state==='undefined')return;
     menu.querySelectorAll('button[data-nav]').forEach(function(b){
       var n=b.getAttribute('data-nav');
-      b.classList.toggle('on',(n==='动画'&&state.category==='动漫')||(n==='游戏'&&state.category==='游戏')||(n==='书籍'&&state.category==='书籍')||(n==='音乐'&&state.category==='音乐')||(n==='三次元'&&state.category==='三次元'));
+      b.classList.toggle('on',(n==='动画'&&state.category==='动漫')||(n==='游戏'&&state.category==='游戏')||(n==='书籍'&&state.category==='书籍')||(n==='音乐'&&state.category==='音乐')||(n==='三次元'&&state.category==='三次元')||(n==='人物'&&state.category==='人物'));
     });
   }
   /* Hi! Naruto 移到面板上方，右侧显示总条数 */
@@ -1634,5 +1635,175 @@ html[data-theme="dark"] .bgm-row{border-bottom-color:var(--line)}
   .bgm-row .bgm-my{padding-left:66px}
 }
 </style>
+<style>
+/* ===== 独立详情页（整页视图，无评论讨论区） ===== */
+#detailPage{position:fixed;inset:0;z-index:120;background:#fff;overflow-y:auto;display:none;font-size:14px;line-height:1.65;color:var(--text)}
+html[data-theme="dark"] #detailPage{background:#15171c}
+#detailPage.open{display:block}
+.dp-wrap{max-width:1180px;margin:0 auto;padding:14px 16px 60px}
+.dp-back{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:7px 16px;cursor:pointer;font:inherit;color:var(--text)}
+.dp-back:hover{color:#f09199;border-color:#f09199}
+.dp-title{font-size:24px;margin:14px 0 2px;font-weight:700}
+.dp-sub{color:var(--muted);margin-bottom:14px}
+.dp-grid{display:grid;grid-template-columns:200px minmax(0,1fr) 260px;gap:26px;align-items:start}
+.dp-cover{width:200px;aspect-ratio:3/4;object-fit:cover;border-radius:6px;background:#f3e7e9;display:block}
+.dp-info{margin-top:12px;font-size:13px}
+.dp-info dt{color:var(--muted);float:left;width:64px;clear:left;padding:3px 0}
+.dp-info dd{margin-left:70px;padding:3px 0;word-break:break-all}
+.dp-sec{margin:0 0 22px}
+.dp-sec>h3{font-size:16px;border-bottom:2px solid #f09199;padding-bottom:5px;margin:0 0 12px}
+.dp-summary{white-space:pre-wrap;word-break:break-word}
+.dp-chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.dp-char{display:flex;gap:9px;cursor:pointer;padding:7px;border:1px solid var(--line);border-radius:6px;background:var(--card);align-items:flex-start}
+.dp-char:hover{border-color:#f09199}
+.dp-char img{width:48px;height:64px;object-fit:cover;border-radius:4px;flex:none;background:#f3e7e9}
+.dp-char .nm{font-weight:700;font-size:13px;line-height:1.4}
+.dp-char .rel{color:#f09199;font-size:12px}
+.dp-char .cv{color:var(--muted);font-size:12px;line-height:1.45}
+.dp-rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+.dp-rel-item{cursor:pointer;text-align:center}
+.dp-rel-item img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:5px;background:#f3e7e9;display:block}
+.dp-rel-item .nm{font-size:12px;line-height:1.45;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dp-rel-item .rel{color:var(--muted);font-size:12px}
+.dp-box{border:1px solid var(--line);border-radius:6px;padding:14px;background:var(--card);margin-bottom:14px}
+.dp-box h3{margin:0 0 10px;font-size:15px}
+.dp-status{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.dp-status button{border:1px solid #f0b7bd;background:#fff;color:#e06c7a;border-radius:999px;padding:5px 13px;cursor:pointer;font:inherit;font-size:13px}
+html[data-theme="dark"] .dp-status button{background:var(--card)}
+.dp-status button.on{background:#f09199;color:#fff;border-color:#f09199}
+.dp-rate{display:flex;align-items:center;gap:2px;flex-wrap:wrap;margin-bottom:10px}
+.dp-rate .star{font-size:22px;line-height:1;color:#ddd;cursor:pointer;background:none;border:0;padding:0 1px}
+.dp-rate .star.on{color:#f5a623}
+.dp-box textarea{width:100%;box-sizing:border-box;min-height:64px;padding:9px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:14px;resize:vertical;background:var(--card);color:var(--text)}
+.dp-actions{display:flex;flex-direction:column;gap:8px}
+.dp-actions button,.dp-actions a button{width:100%;min-height:38px;border-radius:6px;cursor:pointer;font:inherit}
+.dp-ep{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.dp-ep button{width:34px;min-height:34px;border:1px solid #f0b7bd;border-radius:6px;background:#fff;cursor:pointer;font-size:17px;font-weight:700;color:var(--text)}
+html[data-theme="dark"] .dp-ep button{background:var(--card)}
+.dp-ep input{width:60px;min-height:34px;padding:4px 7px;border:1px solid var(--line);border-radius:6px;text-align:center;font:inherit;background:var(--card);color:var(--text)}
+.dp-loading{color:var(--muted);padding:8px 0}
+.dp-person-head{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+.dp-person-head img{width:160px;aspect-ratio:3/4;object-fit:cover;border-radius:6px;background:#f3e7e9}
+@media(max-width:900px){.dp-grid{grid-template-columns:1fr}.dp-cover{width:150px}}
+</style>
+<script>
+/* ===== 独立详情页：左侧封面信息 / 中间简介标签角色关联 / 右侧收藏盒，无评论讨论 ===== */
+(function(){
+  var page=document.createElement('div');page.id='detailPage';
+  document.body.appendChild(page);
+  var cache={},relCache={},curId=null;
+  function mine(id){try{var o=JSON.parse(localStorage.getItem('naruto_bgm_v1')||'null');return (o&&o.items&&o.items[String(id)])||{}}catch(e){return{}}}
+  var STATUS=[['wish','想看','想玩'],['doing','在看','在玩'],['done','看过','玩过'],['onhold','搁置','搁置'],['dropped','抛弃','抛弃']];
+  function slabel(r,k){var s=STATUS.find(function(x){return x[0]===k});return s?(r.category==='游戏'?s[2]:s[1]):k}
+  function yearOf(r){var m=String(r.note||'').match(/(19|20)\d{2}/);return m?m[0]:''}
+  function imgTag(src,cls){return src?'<img class="'+cls+'" src="'+esc(src)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src.replace(\'/r/400/\',\'/\')}else{this.style.visibility=\'hidden\'}">':''}
+  window.closeDetailPage=function(){page.classList.remove('open');page.innerHTML='';curId=null;document.body.style.overflow=''};
+  function collectBox(r){
+    var m=mine(r.id);
+    var sb=STATUS.map(function(s){return '<button class="'+(m.status===s[0]?'on':'')+'" onclick="bgmSetStatus(\''+r.id+'\',\''+s[0]+'\')">'+esc(slabel(r,s[0]))+'</button>'}).join('');
+    var starsBtns='';for(var i=1;i<=10;i++)starsBtns+='<button class="star'+(m.score>=i?' on':'')+'" title="'+i+' 星" onclick="bgmRate(\''+r.id+'\','+i+')">&#9733;</button>';
+    var ep='';
+    if(r.category==='动漫'){
+      ep='<div class="dp-ep"><span>进度</span><button onclick="bgmEp(\''+r.id+'\',-1)">−</button><b>第 '+(m.ep||0)+' 集</b>'
+        +'<button onclick="bgmEp(\''+r.id+'\',1)">＋</button>'
+        +'<label>总集数 <input id="bgmTotalEp" type="number" min="0" value="'+(m.totalEp||'')+'" placeholder="手动填"></label>'
+        +'<button style="width:auto;padding:0 12px;font-size:13px" onclick="bgmSetTotal(\''+r.id+'\')">保存</button></div>';
+    }
+    return '<div class="dp-box"><h3>我的收藏</h3>'
+      +'<div class="dp-status">'+sb+'</div>'
+      +'<div class="dp-rate"><span>我的评分</span>'+starsBtns+'<span style="color:#f5a623;font-weight:700">'+(m.score?m.score+' 星':'未评分')+'</span>'
+      +(m.score?'<button onclick="bgmRate(\''+r.id+'\',0)" style="font-size:12px">清除</button>':'')+'</div>'
+      +ep
+      +'<textarea id="bgmComment" placeholder="写一句我的短评……">'+esc(m.comment||'')+'</textarea>'
+      +'<div style="margin-top:8px"><button class="btn-primary" style="min-height:36px;border-radius:6px;padding:0 16px" onclick="bgmSaveComment(\''+r.id+'\',false)">保存短评</button></div></div>'
+      +'<div class="dp-box"><h3>操作</h3><div class="dp-actions">'
+      +'<button onclick="toggleFav(\''+r.id+'\');openDetail(\''+r.id+'\')">'+(r.favorite?'♥ 已收藏':'♡ 收藏')+'</button>'
+      +(r.url?'<button onclick="copyText(\''+esc(r.url)+'\',\'链接\')">复制链接</button><a href="'+esc(r.url)+'" target="_blank" rel="noopener"><button class="btn-primary" type="button">打开链接 ↗</button></a>':'')
+      +(r.code?'<button onclick="copyText(\''+esc(r.code)+'\',\'提取码\')">复制提取码</button>':'')
+      +'<button onclick="closeDetailPage();openForm(\''+r.id+'\')">编辑</button>'
+      +'<button onclick="askDelete(\''+r.id+'\')">删除</button>'
+      +'</div></div>';
+  }
+  function charsHTML(list){
+    if(!list||!list.length)return '<p class="dp-loading">暂无角色数据</p>';
+    return '<div class="dp-chars">'+list.slice(0,60).map(function(c,i){
+      var cv=(c.actors&&c.actors[0])?c.actors[0].name:'';
+      return '<div class="dp-char" onclick="dpShowCharacter('+i+')">'+imgTag(c.images&&(c.images.medium||c.images.small||c.images.large),'')
+        +'<div><div class="nm">'+esc(c.name||'')+'</div>'
+        +(c.relation?'<div class="rel">'+esc(c.relation)+'</div>':'')
+        +(cv?'<div class="cv">CV：'+esc(cv)+'</div>':'')+'</div></div>';
+    }).join('')+'</div>'+(list.length>60?'<p class="dp-loading">共 '+list.length+' 位角色，显示前 60 位</p>':'');
+  }
+  var curChars=[];
+  window.dpShowCharacter=function(i){
+    var c=curChars[i];if(!c)return;
+    var cv=(c.actors||[]).map(function(a){return a.name}).join('、');
+    var back=curId;
+    page.innerHTML='<div class="dp-wrap"><button class="dp-back" onclick="openDetail(\''+back+'\')">← 返回作品</button>'
+      +'<div class="dp-person-head" style="margin-top:16px">'+imgTag(c.images&&(c.images.large||c.images.medium),'')
+      +'<div><div class="dp-title" style="margin-top:0">'+esc(c.name||'')+'</div>'
+      +(c.relation?'<div class="dp-sub">'+esc(c.relation)+'</div>':'')
+      +(cv?'<div>CV：'+esc(cv)+'</div>':'')
+      +(c.id?'<p><a href="https://bgm.tv/character/'+c.id+'" target="_blank" rel="noopener">在 Bangumi 查看 ↗</a></p>':'')
+      +'</div></div>'
+      +'<div class="dp-sec"><h3>角色介绍</h3><div class="dp-summary">'+esc(c.summary||'暂无介绍')+'</div></div>'
+      +((c.actors&&c.actors[0]&&c.actors[0].short_summary)?'<div class="dp-sec"><h3>声优介绍</h3><div class="dp-summary">'+esc(c.actors[0].short_summary)+'</div></div>':'')
+      +'</div>';
+    page.scrollTop=0;
+  };
+  function relHTML(list){
+    if(!list||!list.length)return '<p class="dp-loading">暂无关联条目</p>';
+    return '<div class="dp-rel">'+list.slice(0,24).map(function(s){
+      var local=byId('bgm-'+s.id);
+      var click=local?('openDetail(\'bgm-'+s.id+'\')'):('window.open(\'https://bgm.tv/subject/'+s.id+'\',\'_blank\')');
+      return '<div class="dp-rel-item" onclick="'+click+'">'+imgTag(s.images&&(s.images.medium||s.images.common||s.images.small),'')
+        +'<div class="nm">'+esc(s.name_cn||s.name||'')+'</div>'
+        +(s.relation?'<div class="rel">'+esc(s.relation)+'</div>':'')+'</div>';
+    }).join('')+'</div>';
+  }
+  window.openDetail=function(id){
+    var r=byId(id);if(!r)return;
+    curId=id;curChars=[];
+    var bgmId=/^bgm-(\d+)$/.exec(String(r.id));
+    var info=[['分类',r.category],['平台',r.platform],['语言',r.language],['汉化状态',r.localized],['版本号',r.version],['年份',yearOf(r)],['来源',r.source]]
+      .filter(function(kv){return kv[1]}).map(function(kv){return '<dt>'+kv[0]+'</dt><dd>'+esc(kv[1])+'</dd>'}).join('');
+    page.innerHTML='<div class="dp-wrap">'
+      +'<button class="dp-back" onclick="closeDetailPage()">← 返回</button>'
+      +'<div class="dp-title">'+esc(r.name)+'</div>'
+      +'<div class="dp-sub">'+esc(r.category||'')+(r.platform?' / '+esc(r.platform):'')+'</div>'
+      +'<div class="dp-grid">'
+      +'<div>'+imgTag(r.cover,'dp-cover')+'<dl class="dp-info">'+info+'</dl></div>'
+      +'<div>'
+      +'<div class="dp-sec"><h3>简介</h3>'+(r.rating?stars(r.rating):'')+'<div class="dp-summary">'+esc(r.note||'暂无简介')+'</div></div>'
+      +((r.tags&&r.tags.length)?'<div class="dp-sec"><h3>标签</h3><div class="tags">'+r.tags.map(function(t){return '<button class="tag" onclick="closeDetailPage();pickTag(\''+esc(t)+'\')">'+esc(t)+'</button>'}).join('')+'</div></div>':'')
+      +(bgmId?'<div class="dp-sec"><h3>角色介绍</h3><div id="dpChars"><p class="dp-loading">正在加载角色…</p></div></div>'
+             +'<div class="dp-sec"><h3>关联条目</h3><div id="dpRel"><p class="dp-loading">正在加载关联条目…</p></div></div>':'')
+      +'</div>'
+      +'<div>'+collectBox(r)+'</div>'
+      +'</div></div>';
+    page.classList.add('open');page.scrollTop=0;document.body.style.overflow='hidden';
+    var mask=document.getElementById('detailMask');if(mask)mask.classList.remove('open');
+    if(bgmId){
+      var sid=bgmId[1];
+      var fillChars=function(list){curChars=list||[];var el=document.getElementById('dpChars');if(el&&curId===id)el.innerHTML=charsHTML(curChars)};
+      if(cache[sid])fillChars(cache[sid]);
+      else fetch('https://api.bgm.tv/v0/subjects/'+sid+'/characters').then(function(x){return x.json()})
+        .then(function(list){cache[sid]=Array.isArray(list)?list:[];fillChars(cache[sid])})
+        .catch(function(){var el=document.getElementById('dpChars');if(el&&curId===id)el.innerHTML='<p class="dp-loading">角色加载失败，<a href="https://bgm.tv/subject/'+sid+'/characters" target="_blank" rel="noopener">去 Bangumi 看 ↗</a></p>'});
+      var fillRel=function(list){var el=document.getElementById('dpRel');if(el&&curId===id)el.innerHTML=relHTML(list)};
+      if(relCache[sid])fillRel(relCache[sid]);
+      else fetch('https://api.bgm.tv/v0/subjects/'+sid+'/subjects').then(function(x){return x.json()})
+        .then(function(list){relCache[sid]=Array.isArray(list)?list:[];fillRel(relCache[sid])})
+        .catch(function(){var el=document.getElementById('dpRel');if(el&&curId===id)el.innerHTML='<p class="dp-loading">关联条目加载失败</p>'});
+    }
+  };
+  /* 收藏动作后刷新详情页（原逻辑只在弹窗打开时刷新） */
+  ['bgmSetStatus','bgmRate','bgmEp'].forEach(function(name){
+    var orig=window[name];if(!orig)return;
+    window[name]=function(id){var r=orig.apply(this,arguments);if(page.classList.contains('open')&&curId===id)window.openDetail(id);return r};
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&page.classList.contains('open'))window.closeDetailPage()});
+})();
+</script>
 </body>
 </html>

@@ -1,1 +1,1 @@
-{"index":true,"total":42251,"counts":{"游戏":11628,"动漫":9159,"漫画":6259,"书籍":3463,"音乐":8063,"三次元":3679},"files":{"游戏":"data-game.json","动漫":"data-anime.json","漫画":"data-manga.json","书籍":"data-book.json","音乐":"data-music.json","三次元":"data-real.json"},"updatedAt":1797835814531}
+{"index":true,"total":44251,"counts":{"游戏":11628,"动漫":9159,"漫画":6259,"书籍":3463,"音乐":8063,"三次元":3679,"人物":2000},"files":{"游戏":"data-game.json","动漫":"data-anime.json","漫画":"data-manga.json","书籍":"data-book.json","音乐":"data-music.json","三次元":"data-real.json","人物":"data-person.json"},"updatedAt":1797838216236}
