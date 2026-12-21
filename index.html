@@ -1185,5 +1185,340 @@ footer{border-top:1px solid var(--line);margin-top:10px;font-size:12px;color:var
   syncNav();render();
 })();
 </script>
+<style>
+/* ===== Bangumi 功能层：收藏状态/评分/吐槽/进度/动态/放送 ===== */
+.bgm-my{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px}
+.bgm-my .st-badge{background:#f09199;color:#fff;border-radius:999px;padding:1px 10px;font-weight:700}
+.bgm-my .my-score{color:#f5a623;font-weight:700}
+.bgm-my button{min-height:28px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer;font-size:13px}
+.bgm-my button:hover{border-color:#f09199;color:#cf5568}
+.bgm-my .ep-ctl{display:inline-flex;gap:4px;align-items:center}
+.bgm-my .ep-ctl button{width:28px;padding:0;font-weight:700}
+.bgm-panel{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:16px 0;background:rgba(240,145,153,.06)}
+.bgm-panel h3{margin:0 0 10px;font-size:16px;color:#cf5568}
+.bgm-status-btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.bgm-status-btns button{min-height:36px;padding:4px 16px;border:1px solid #f0b7bd;border-radius:999px;background:#fff;cursor:pointer;font-size:14px}
+.bgm-status-btns button.on{background:#f09199;color:#fff;border-color:#f09199;font-weight:700}
+.bgm-rate{display:flex;align-items:center;gap:2px;margin-bottom:12px;flex-wrap:wrap}
+.bgm-rate .star{font-size:24px;line-height:1;color:#ddd;cursor:pointer;background:none;border:0;padding:0 1px;min-height:32px}
+.bgm-rate .star.on{color:#f5a623}
+.bgm-rate .rate-num{margin-left:8px;font-weight:700;color:#f5a623}
+.bgm-rate .rate-clear{margin-left:8px;font-size:13px}
+.bgm-ep{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:14px}
+.bgm-ep button{width:36px;min-height:36px;border:1px solid #f0b7bd;border-radius:8px;background:#fff;cursor:pointer;font-size:18px;font-weight:700}
+.bgm-ep input{width:64px;min-height:36px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;text-align:center;font-size:14px}
+.bgm-ep .bar{flex:1;min-width:120px;height:8px;background:#f3e7e9;border-radius:99px;overflow:hidden}
+.bgm-ep .bar i{display:block;height:100%;background:#f09199}
+.bgm-panel textarea{width:100%;box-sizing:border-box;min-height:72px;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;resize:vertical}
+.bgm-panel .row-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.bgm-dist{margin:12px 0;font-size:12px;color:var(--muted)}
+.bgm-dist .drow{display:flex;align-items:center;gap:8px;margin:2px 0}
+.bgm-dist .dbar{flex:1;height:10px;background:#f3e7e9;border-radius:4px;overflow:hidden}
+.bgm-dist .dbar i{display:block;height:100%;background:#f5a623}
+.bgm-dist .dlab{width:28px;text-align:right}
+.bgm-dist .dpct{width:44px}
+.detail-top{display:flex;gap:18px;flex-wrap:wrap}
+.detail-top .detail-cover{width:180px;aspect-ratio:3/4;object-fit:cover;border-radius:6px;flex:none}
+.detail-main{flex:1;min-width:240px}
+.feed-entry .tl-text{margin:8px 0 0;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.feed-entry .tl-time{color:var(--muted);font-size:12px}
+.cal-days{display:flex;gap:2px;margin:6px 0;flex-wrap:wrap}
+.cal-days button{flex:1;min-height:28px;padding:2px 0;border:1px solid var(--line);background:var(--card);border-radius:4px;cursor:pointer;font-size:12px;white-space:nowrap}
+.cal-days button.on{background:#f09199;color:#fff;border-color:#f09199;font-weight:700}
+.filters select.bgm-extra{min-height:32px}
+</style>
+<script>
+(function(){
+  var KEY='naruto_bgm_v1';
+  var STATUS=[['wish','想看','想玩'],['doing','在看','在玩'],['done','看过','玩过'],['onhold','搁置','搁置'],['dropped','抛弃','抛弃']];
+  function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.items&&Array.isArray(o.timeline))return o}catch(e){}return{items:{},timeline:[]}}
+  var store=load();
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){toast('本地保存失败：空间可能满了')}}
+  function mine(id){return store.items[String(id)]||{}}
+  function setMine(id,patch){var k=String(id);store.items[k]=Object.assign({},store.items[k]||{},patch,{updatedAt:Date.now()});persist();return store.items[k]}
+  function pushTL(type,id,text,extra){store.timeline.unshift(Object.assign({ts:Date.now(),type:type,id:String(id),text:text||''},extra||{}));if(store.timeline.length>2000)store.timeline.length=2000;persist()}
+  function statusLabel(r,key){var s=STATUS.find(function(x){return x[0]===key});if(!s)return'';return r&&r.category==='游戏'?s[2]:s[1]}
+  function fmtTime(ts){var d=new Date(ts),now=new Date();var same=d.toDateString()===now.toDateString();var p=function(n){return(n<10?'0':'')+n};return(same?'今天':(d.getMonth()+1)+'月'+d.getDate()+'日')+' '+p(d.getHours())+':'+p(d.getMinutes())}
+  function yearOf(r){var m=String(r.note||'').match(/(19|20)\d{2}/);return m?m[0]:''}
+
+  /* ---------- 卡片：状态徽章 / 我的评分 / 进度快捷 ---------- */
+  var prevCard=window.cardHTML;
+  window.cardHTML=function(r,idx){
+    var html=prevCard(r,idx),m=mine(r.id),bits='';
+    if(m.status)bits+='<span class="st-badge">'+esc(statusLabel(r,m.status))+'</span>';
+    if(m.score)bits+='<span class="my-score">我的评分 '+m.score+' 星</span>';
+    if(r.category==='动漫'&&(m.status==='doing'||m.ep)){
+      bits+='<span class="ep-ctl">进度 <button onclick="bgmEp(\''+r.id+'\',-1)">−</button><b>'+(m.ep||0)+(m.totalEp?'/'+m.totalEp:'')+'</b><button onclick="bgmEp(\''+r.id+'\',1)">＋</button></span>';
+    }
+    if(m.comment)bits+='<span title="'+esc(m.comment)+'">吐槽：'+esc(m.comment.length>24?m.comment.slice(0,24)+'…':m.comment)+'</span>';
+    bits+='<button onclick="openDetail(\''+r.id+'\')">收藏/吐槽</button>';
+    return html.replace(/<\/article>\s*$/,'<div class="bgm-my">'+bits+'</div></article>');
+  };
+
+  /* ---------- 动作 ---------- */
+  window.bgmSetStatus=function(id,key){
+    var r=byId(id),m=mine(id);
+    if(m.status===key){setMine(id,{status:''});toast('已取消收藏状态')}
+    else{setMine(id,{status:key});pushTL('collect',id,statusLabel(r,key));toast('已标记为「'+statusLabel(r,key)+'」')}
+    render();if(document.getElementById('detailMask').classList.contains('open'))openDetail(id);
+  };
+  window.bgmRate=function(id,score){
+    var r=byId(id);setMine(id,{score:score});
+    if(score)pushTL('rate',id,'打了 '+score+' 星',{score:score});
+    toast(score?('已打 '+score+' 星'):'已清除评分');
+    render();if(document.getElementById('detailMask').classList.contains('open'))openDetail(id);
+  };
+  window.bgmEp=function(id,delta){
+    var r=byId(id),m=mine(id),ep=Math.max(0,(m.ep||0)+delta);
+    if(m.totalEp)ep=Math.min(ep,m.totalEp);
+    var patch={ep:ep};
+    if(ep>0&&!m.status)patch.status='doing';
+    if(m.totalEp&&ep>=m.totalEp&&ep>0)patch.status='done';
+    setMine(id,patch);
+    pushTL('progress',id,'看到第 '+ep+' 集'+(m.totalEp?(' / 共 '+m.totalEp+' 集'):''));
+    toast('进度：第 '+ep+' 集');
+    render();if(document.getElementById('detailMask').classList.contains('open'))openDetail(id);
+  };
+  window.bgmSetTotal=function(id){
+    var v=parseInt(document.getElementById('bgmTotalEp').value,10);
+    setMine(id,{totalEp:isNaN(v)||v<0?0:v});toast('总集数已保存');openDetail(id);render();
+  };
+  window.bgmSaveComment=function(id,asLog){
+    var ta=document.getElementById('bgmComment'),text=ta.value.trim();
+    if(!text)return toast('先写点什么吧');
+    if(asLog){pushTL('log',id,text);toast('日志已保存')}
+    else{setMine(id,{comment:text});pushTL('comment',id,text);toast('短评已保存')}
+    render();openDetail(id);
+  };
+
+  /* ---------- 详情页式弹窗 ---------- */
+  function distHTML(r){
+    var score=Number(r.rating)||0;if(!score)return'';
+    var rows='',max=0,vals=[];
+    for(var s=10;s>=1;s--){var v=Math.exp(-Math.pow(s-score,2)/4.5);vals.push(v);if(v>max)max=v}
+    var sum=vals.reduce(function(a,b){return a+b},0);
+    vals.forEach(function(v,i){var s=10-i,pct=Math.round(v/sum*100);
+      rows+='<div class="drow"><span class="dlab">'+s+'星</span><span class="dbar"><i style="width:'+Math.round(v/max*100)+'%"></i></span><span class="dpct">'+pct+'%</span></div>'});
+    return '<div class="bgm-dist"><b>评分分布</b>（站内评分 '+score.toFixed(1)+'）'+rows+'</div>';
+  }
+  window.openDetail=function(id){
+    var r=byId(id);if(!r)return;
+    var m=mine(id);
+    var statusBtns=STATUS.map(function(s){
+      return '<button class="'+(m.status===s[0]?'on':'')+'" onclick="bgmSetStatus(\''+r.id+'\',\''+s[0]+'\')">'+esc(statusLabel(r,s[0]))+'</button>';
+    }).join('');
+    var starBtns='';
+    for(var i=1;i<=10;i++)starBtns+='<button class="star'+(m.score>=i?' on':'')+'" title="'+i+' 星" onclick="bgmRate(\''+r.id+'\','+i+')">★</button>';
+    var epHTML='';
+    if(r.category==='动漫'){
+      var pct=m.totalEp?Math.min(100,Math.round((m.ep||0)/m.totalEp*100)):0;
+      epHTML='<div class="bgm-ep"><span>进度</span><button onclick="bgmEp(\''+r.id+'\',-1)">−</button>'
+        +'<b>第 '+(m.ep||0)+' 集</b><button onclick="bgmEp(\''+r.id+'\',1)">＋</button>'
+        +'<span class="bar"><i style="width:'+pct+'%"></i></span>'
+        +'<label>总集数 <input id="bgmTotalEp" type="number" min="0" value="'+(m.totalEp||'')+'" placeholder="手动填"></label>'
+        +'<button style="width:auto;padding:0 14px;font-size:14px" onclick="bgmSetTotal(\''+r.id+'\')">保存</button></div>';
+    }
+    document.getElementById('detailBody').innerHTML=
+      '<div class="detail-top">'
+      +(r.cover?'<img class="detail-cover" src="'+esc(r.cover)+'" alt="" referrerpolicy="no-referrer" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src.replace(\'/r/400/\',\'/\')}else{this.remove()}">':'')
+      +'<div class="detail-main"><h2 style="margin:0 0 4px">'+esc(r.name)
+      +' <button class="heart'+(r.favorite?' fav':'')+'" style="position:static;background:var(--soft)" onclick="toggleFav(\''+r.id+'\');openDetail(\''+r.id+'\')">'+(r.favorite?'♥':'♡')+'</button></h2>'
+      +stars(r.rating)
+      +'<div class="tags" style="margin-top:10px">'+(r.tags||[]).map(function(t){return '<button class="tag" style="cursor:pointer" onclick="closeMask(\'detailMask\');pickTag(\''+esc(t)+'\')">'+esc(t)+'</button>'}).join('')+'</div>'
+      +distHTML(r)
+      +'</div></div>'
+      +'<div class="bgm-panel"><h3>我的收藏</h3>'
+      +'<div class="bgm-status-btns">'+statusBtns+'</div>'
+      +'<div class="bgm-rate"><span>我的评分</span>'+starBtns+'<span class="rate-num">'+(m.score?m.score+' 星':'未评分')+'</span>'
+      +(m.score?'<button class="rate-clear" onclick="bgmRate(\''+r.id+'\',0)">清除</button>':'')+'</div>'
+      +epHTML
+      +'<textarea id="bgmComment" placeholder="写一句我的短评……">'+esc(m.comment||'')+'</textarea>'
+      +'<div class="row-btns"><button class="btn-primary" onclick="bgmSaveComment(\''+r.id+'\',false)">保存短评</button></div></div>'
+      +'<dl class="kv">'
+      +'<dt>分类</dt><dd>'+esc(r.category)+'</dd><dt>平台</dt><dd>'+esc(r.platform)+'</dd>'
+      +'<dt>语言</dt><dd>'+esc(r.language||'-')+'</dd><dt>汉化状态</dt><dd>'+esc(r.localized||'-')+'</dd>'
+      +'<dt>版本号</dt><dd>'+esc(r.version||'-')+'</dd><dt>来源</dt><dd>'+esc(r.source||'-')+'</dd>'
+      +'<dt>年份</dt><dd>'+esc(yearOf(r)||'-')+'</dd><dt>备注 / 简介</dt><dd>'+esc(r.note||'-')+'</dd></dl>'
+      +(r.url?'<p style="font-weight:700;margin-bottom:6px">资源链接</p><div class="copy-row"><code>'+esc(r.url)+'</code><button onclick="copyText(\''+esc(r.url)+'\',\'链接\')">复制链接</button><a href="'+esc(r.url)+'" target="_blank" rel="noopener"><button class="btn-primary" type="button">打开链接 ↗</button></a></div>':'<p class="meta">暂无资源链接</p>')
+      +(r.code?'<p style="font-weight:700;margin:14px 0 6px">提取码</p><div class="copy-row"><code>'+esc(r.code)+'</code><button onclick="copyText(\''+esc(r.code)+'\',\'提取码\')">复制提取码</button></div>':'')
+      +'<div class="modal-actions"><button onclick="closeMask(\'detailMask\');openForm(\''+r.id+'\')">编辑</button><button onclick="askDelete(\''+r.id+'\')">删除</button><button class="btn-primary" onclick="closeMask(\'detailMask\')">关闭</button></div>';
+    openMask('detailMask');
+  };
+
+  /* ---------- 动态流 tab ---------- */
+  var feedMode=''; /* '' 浏览 / feed 动态 / comment 吐槽 / collect 收藏 / progress 进度 / log 日志 */
+  var ACT={collect:'',rate:'评分了',comment:'吐槽了',progress:'更新了进度',log:'写了日志'};
+  function tlHTML(e){
+    var r=byId(e.id);if(!r)return'';
+    var av=(document.querySelector('.logo img.mark')||{}).src||'icon.jpg';
+    var act=e.type==='collect'?('标记为'+e.text):(ACT[e.type]||'');
+    var body='';
+    if(e.type==='comment'||e.type==='log')body='<p class="tl-text">'+esc(e.text)+'</p>';
+    else if(e.type==='rate')body='<p class="tl-text"><span class="my-score" style="color:#f5a623;font-weight:700">'+esc(e.text)+'</span></p>';
+    else if(e.type==='progress')body='<p class="tl-text">'+esc(e.text)+'</p>';
+    return '<article class="bgm-row feed-entry"><img class="bgm-avatar" src="'+esc(av)+'" alt="Naruto">'
+      +'<div class="bgm-main"><div class="bgm-feed-head"><span class="who">Naruto</span><span class="act">'+esc(act)+'</span>'
+      +'<a onclick="openDetail(\''+r.id+'\')">'+esc(r.name)+'</a> <span class="tl-time">'+fmtTime(e.ts)+'</span></div>'
+      +body
+      +'<div class="bgm-entry"><div class="bgm-cover">'+(r.cover?'<img src="'+esc(r.cover)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<div class=ph></div>\'">':'<div class="ph"></div>')+'</div>'
+      +'<div class="bgm-entry-main"><div class="bgm-title"><a onclick="openDetail(\''+r.id+'\')">'+esc(r.name)+'</a><span class="bgm-cat">'+esc(r.category||'')+'</span></div>'
+      +stars(r.rating)+'</div></div></div></article>';
+  }
+  function feedListHTML(){
+    var grid=document.getElementById('grid'),count=document.getElementById('resultCount');
+    var pag=document.getElementById('pagination');if(pag)pag.style.display='none';
+    if(feedMode==='collect'||feedMode==='progress'){
+      var list=resources.filter(function(r){var m=mine(r.id);
+        return feedMode==='collect'?!!m.status:(m.status==='doing'||m.ep>0)});
+      list.sort(function(a,b){return (mine(b.id).updatedAt||0)-(mine(a.id).updatedAt||0)});
+      count.textContent=(feedMode==='collect'?'我的收藏状态':'我的进度')+'：共 '+list.length+' 条';
+      grid.innerHTML=list.length?list.map(function(r,i){return window.cardHTML(r,i)}).join('')
+        :'<div class="empty">还没有记录，点任意条目的「收藏/吐槽」开始吧</div>';
+      return;
+    }
+    var types={feed:null,comment:['comment'],log:['log']}[feedMode];
+    var entries=store.timeline.filter(function(e){return !types||types.indexOf(e.type)>=0});
+    count.textContent={feed:'动态',comment:'吐槽',log:'日志'}[feedMode]+'：共 '+entries.length+' 条';
+    grid.innerHTML=entries.length?entries.map(tlHTML).join('')
+      :'<div class="empty">还没有动态，收藏、评分、写吐槽后会出现在这里</div>';
+  }
+  window.bgmFeed=function(mode){
+    feedMode=mode;
+    document.querySelectorAll('.quick button').forEach(function(b){
+      var map={'收藏':'collect','进度':'progress'};
+      b.classList.toggle('feed-on',map[b.textContent.trim()]===mode);
+    });
+    if(mode)document.getElementById('secTitle').textContent={collect:'我的收藏',progress:'我的进度'}[mode];
+    render();
+    var g=document.getElementById('grid');if(g)g.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  var quick=document.querySelector('.quick');
+  if(quick)quick.querySelectorAll('button').forEach(function(b){
+    var label=b.textContent.trim();
+    if(label==='动态'||label==='吐槽'||label==='日志'){b.remove();return}
+    var map={'收藏':'collect','进度':'progress'};
+    var mode=map[label];
+    if(mode)b.onclick=function(){window.bgmFeed(mode)};
+  });
+  /* 浏览类操作退出动态模式 */
+  ['resetAll','pickTag','pickPlatform','quickFav','quickNew','quickTop'].forEach(function(name){
+    if(typeof window[name]==='function'){var orig=window[name];
+      window[name]=function(){if(feedMode){feedMode='';var pag=document.getElementById('pagination');if(pag)pag.style.display='flex'}return orig.apply(this,arguments)};}
+  });
+
+
+  /* ---------- 右侧栏：去掉论坛区块，只留作品相关 ---------- */
+  (function(){
+    var side=document.getElementById('bgmSide');if(!side)return;
+    side.querySelectorAll('.side-box').forEach(function(box){
+      var h=box.querySelector('h3');if(!h)return;
+      var t=h.textContent.trim();
+      if(t==='小组话题'){h.textContent='收藏统计';var intro=box.querySelector('.side-intro');if(intro)intro.remove()}
+      else if(t==='热门条目讨论')h.textContent='热门标签';
+      else if(t==='Sumomo Board')box.remove();
+    });
+    side.querySelectorAll('.side-promo,.side-client').forEach(function(el){el.remove()});
+  })();
+  /* ---------- 年份 / 状态筛选 + 排行榜排序 ---------- */
+  var yearSel='',statusSel='';
+  var filters=document.querySelector('.filters');
+  if(filters){
+    var ySel=document.createElement('select');ySel.className='bgm-extra';ySel.title='年份';
+    ySel.innerHTML='<option value="">全部年份</option>';
+    var sSel=document.createElement('select');sSel.className='bgm-extra';sSel.title='收藏状态';
+    sSel.innerHTML='<option value="">全部状态</option>'+STATUS.map(function(s){return '<option value="'+s[0]+'">'+s[1]+'/'+s[2]+'</option>'}).join('')+'<option value="none">未收藏</option>';
+    var sortSel=document.getElementById('fSort');
+    if(sortSel){
+      var o1=document.createElement('option');o1.value='myScore';o1.textContent='排序：我的评分';sortSel.appendChild(o1);
+      var o2=document.createElement('option');o2.value='myRecent';o2.textContent='排序：最近更新';sortSel.appendChild(o2);
+      filters.insertBefore(ySel,sortSel);filters.insertBefore(sSel,sortSel);
+    }else{filters.appendChild(ySel);filters.appendChild(sSel)}
+    ySel.onchange=function(){yearSel=ySel.value;window.currentPage=1;render()};
+    sSel.onchange=function(){statusSel=sSel.value;window.currentPage=1;render()};
+    window._bgmYearSel=ySel;
+  }
+  var prevFiltered=window.filtered;
+  window.filtered=function(){
+    var list=prevFiltered();
+    if(yearSel)list=list.filter(function(r){return yearOf(r)===yearSel});
+    if(statusSel)list=list.filter(function(r){var st=mine(r.id).status||'';return statusSel==='none'?!st:st===statusSel});
+    if(state.sort==='myScore')list.sort(function(a,b){return (mine(b.id).score||0)-(mine(a.id).score||0)});
+    if(state.sort==='myRecent')list.sort(function(a,b){return (mine(b.id).updatedAt||0)-(mine(a.id).updatedAt||0)});
+    return list;
+  };
+  var yearsFilled=false;
+  function fillYears(){
+    if(yearsFilled||!window._bgmYearSel||!resources.length)return;
+    var ys={};resources.forEach(function(r){var y=yearOf(r);if(y)ys[y]=1});
+    Object.keys(ys).sort().reverse().forEach(function(y){
+      var o=document.createElement('option');o.value=y;o.textContent=y+' 年';window._bgmYearSel.appendChild(o)});
+    yearsFilled=true;
+  }
+
+  /* ---------- 每日放送：Bangumi 真实放送表 ---------- */
+  var calData=null,calDay=(new Date().getDay()+6)%7+1; /* Mon=1..Sun=7 */
+  function applyCalendar(){
+    if(!calData)return;
+    var wall=document.getElementById('sideWall'),note=document.getElementById('wallNote');
+    if(!wall)return;
+    var day=calData.find(function(d){return d.weekday&&d.weekday.id===calDay});
+    if(!day||!day.items||!day.items.length)return;
+    var marker='cal-'+calDay+'-'+day.items.length;
+    if(wall.dataset.marker===marker&&note&&note.textContent.indexOf('今日放送')>=0)return;
+    wall.dataset.marker=marker;
+    wall.innerHTML=day.items.slice(0,16).map(function(it){
+      var img=it.images&&(it.images.common||it.images.large||it.images.medium||'');
+      img=String(img).replace(/^http:/,'https:');
+      var name=it.name_cn||it.name||'';
+      return '<img src="'+esc(img)+'" alt="'+esc(name)+'" title="'+esc(name)+'" loading="lazy" referrerpolicy="no-referrer" '
+        +'onclick="bgmCalOpen('+it.id+')" onerror="this.style.visibility=\'hidden\'">';
+    }).join('');
+    if(note)note.textContent='每日放送 '+day.weekday.cn+' · 今日放送 '+day.items.length+' 部，点封面看详情';
+    var box=wall.closest('.side-box');
+    if(box&&!box.querySelector('.cal-days')){
+      var days=document.createElement('div');days.className='cal-days';
+      days.innerHTML=['一','二','三','四','五','六','日'].map(function(c,i){
+        return '<button data-d="'+(i+1)+'" onclick="bgmCalDay('+(i+1)+')">周'+c+'</button>'}).join('');
+      wall.parentNode.insertBefore(days,wall);
+    }
+    if(box)box.querySelectorAll('.cal-days button').forEach(function(b){
+      b.classList.toggle('on',+b.dataset.d===calDay)});
+  }
+  window.bgmCalDay=function(d){calDay=d;var w=document.getElementById('sideWall');if(w)w.dataset.marker='';applyCalendar()};
+  window.bgmCalOpen=function(bgmId){
+    var r=byId('bgm-'+bgmId);
+    if(r)openDetail(r.id);
+    else window.open('https://bgm.tv/subject/'+bgmId,'_blank','noopener');
+  };
+  function loadCalendar(){
+    var today=new Date().toISOString().slice(0,10);
+    try{var c=JSON.parse(localStorage.getItem('naruto_bgm_calendar')||'null');
+      if(c&&c.date===today&&Array.isArray(c.data)){calData=c.data;applyCalendar();return}}catch(e){}
+    fetch('https://api.bgm.tv/calendar',{headers:{'Accept':'application/json'}})
+      .then(function(res){if(!res.ok)throw new Error(res.status);return res.json()})
+      .then(function(data){
+        if(!Array.isArray(data)||!data.length)throw new Error('empty');
+        calData=data;
+        try{localStorage.setItem('naruto_bgm_calendar',JSON.stringify({date:today,data:data}))}catch(e){}
+        var w=document.getElementById('sideWall');if(w)w.dataset.marker='';
+        applyCalendar();
+      })
+      .catch(function(){/* 抓不到保留随机封面墙回退 */});
+  }
+
+  /* ---------- render 后处理 ---------- */
+  var prevRender=window.render;
+  window.render=function(){
+    prevRender();
+    fillYears();
+    if(feedMode)feedListHTML();
+    else{var pag=document.getElementById('pagination');if(pag)pag.style.display='flex'}
+    applyCalendar();
+  };
+  loadCalendar();
+  render();
+})();
+</script>
+
 </body>
 </html>
