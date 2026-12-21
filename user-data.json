@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": 1797853499302,
+  "updatedAt": 1797853506165,
   "overlay": {
     "favorites": {},
     "upserts": {},
@@ -16,10 +16,97 @@
       },
       "bgm-324": {
         "score": 10,
-        "updatedAt": 1797853499302
+        "updatedAt": 1797853506165,
+        "ep": 14,
+        "status": "doing",
+        "totalEp": 0
       }
     },
     "timeline": [
+      {
+        "ts": 1797853505101,
+        "type": "progress",
+        "id": "bgm-324",
+        "text": "看到第 14 集"
+      },
+      {
+        "ts": 1797853504624,
+        "type": "progress",
+        "id": "bgm-324",
+        "text": "看到第 13 集"
+      },
+      {
+        "ts": 1797853504441,
+        "type": "progress",
+        "id": "bgm-324",
+        "text": "看到第 12 集"
+      },
+      {
+        "ts": 1797853504245,
+        "type": "progress",
+        "id": "bgm-324",
+        "text": "看到第 11 集"
+      },
+      {
+        "ts": 1797853503947,
+        "type": "progress",
+        "id": "bgm-324",
+        "text": "看到第 10 集"
+      },
+      {
+        "ts": 1797853503757,
+        "type": "progress",
+        "id": "bgm-324",
+        "text": "看到第 9 集"
+      },
+      {
+        "ts": 1797853503569,
+        "type": "progress",
+        "id": "bgm-324",
+        "text": "看到第 8 集"
+      },
+      {
+        "ts": 1797853503160,
+        "type": "progress",
+        "id": "bgm-324",
+        "text": "看到第 7 集"
+      },
+      {
+        "ts": 1797853502943,
+        "type": "progress",
+        "id": "bgm-324",
+        "text": "看到第 6 集"
+      },
+      {
+        "ts": 1797853502756,
+        "type": "progress",
+        "id": "bgm-324",
+        "text": "看到第 5 集"
+      },
+      {
+        "ts": 1797853502512,
+        "type": "progress",
+        "id": "bgm-324",
+        "text": "看到第 4 集"
+      },
+      {
+        "ts": 1797853502319,
+        "type": "progress",
+        "id": "bgm-324",
+        "text": "看到第 3 集"
+      },
+      {
+        "ts": 1797853502079,
+        "type": "progress",
+        "id": "bgm-324",
+        "text": "看到第 2 集"
+      },
+      {
+        "ts": 1797853501863,
+        "type": "progress",
+        "id": "bgm-324",
+        "text": "看到第 1 集"
+      },
       {
         "ts": 1797853499302,
         "type": "rate",
