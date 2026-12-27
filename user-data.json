@@ -1,8 +1,11 @@
 {
   "version": 1,
-  "updatedAt": 1797853510623,
+  "updatedAt": 1798368715238,
   "overlay": {
-    "favorites": {},
+    "favorites": {
+      "person-c706": true,
+      "person-c304": true
+    },
     "upserts": {},
     "deleted": [],
     "deletedAll": false
