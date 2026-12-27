@@ -41,25 +41,7 @@
   /* ---------------------------------------------------------------------
      1. Sakura petals + reading progress + loading bars
      --------------------------------------------------------------------- */
-  if (!reduceMotion) {
-    var petals = document.createElement('div');
-    petals.id = 'acgPetals';
-    petals.setAttribute('aria-hidden', 'true');
-    var count = window.innerWidth < 700 ? 7 : 14;
-    for (var p = 0; p < count; p++) {
-      var petal = document.createElement('span');
-      petal.className = 'petal';
-      var s = (6 + Math.random() * 9).toFixed(1) + 'px';
-      petal.style.setProperty('--x', (Math.random() * 100).toFixed(2) + 'vw');
-      petal.style.setProperty('--s', s);
-      petal.style.setProperty('--d', (15 + Math.random() * 16).toFixed(1) + 's');
-      petal.style.setProperty('--delay', '-' + (Math.random() * 30).toFixed(1) + 's');
-      petal.style.setProperty('--sway', ((Math.random() * 2 - 1) * 90).toFixed(0) + 'px');
-      petal.style.setProperty('--o', (0.16 + Math.random() * 0.28).toFixed(2));
-      petals.appendChild(petal);
-    }
-    document.body.insertBefore(petals, document.body.firstChild);
-  }
+  // Decorative petals removed in the calm refinement: the content itself is the visual focus.
 
   var scrollLine = document.createElement('div');
   scrollLine.id = 'acgScrollLine';
