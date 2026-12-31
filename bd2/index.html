@@ -42,11 +42,15 @@ footer{text-align:center;color:#bbb;padding:24px;font-size:13px}
 </div>
 <div id="detail"></div>
 <footer>数据来源 GameKee 棕色尘埃2 专区 · 素材版权归 Neowiz / GameKee · 个人收藏站</footer>
+<script src="imgdata-0.js"></script><script src="imgdata-1.js"></script><script src="imgdata-2.js"></script>
 <script>
 let DATA=[],byId={};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function resolveImgs(o,map){if(Array.isArray(o))o.forEach(v=>resolveImgs(v,map));else if(o&&typeof o==='object')for(const k in o){if(typeof o[k]==='string'&&map[o[k]])o[k]=map[o[k]];else resolveImgs(o[k],map)}}
+let detailLoaded=false;
+function loadDetailImgs(cb){if(detailLoaded)return cb();let n=0;[3,4,5,6,7,8,9,10].map(i=>'imgdata-'+i+'.js').forEach(src=>{const sc=document.createElement('script');sc.src=src;sc.onload=()=>{if(++n===8){detailLoaded=true;DATA.forEach(x=>{for(let i=3;i<=10;i++)resolveImgs(x,window['IMG_'+i]||{})});cb()}};document.head.appendChild(sc)})}
 fetch('data/costumes.json').then(r=>r.json()).then(d=>{
- DATA=d; d.forEach(x=>byId[x.businessId]=x);
+ DATA=d; d.forEach(x=>for(let i=0;i<=2;i++)resolveImgs(x,window['IMG_'+i]||{})); d.forEach(x=>byId[x.businessId]=x);
  const persons=new Set(d.map(x=>x.person)).size;
  document.getElementById('stat').textContent=`${persons} 位角色 · ${d.length} 套服装`;
  render(); route();
@@ -99,7 +103,7 @@ function show(x){
 }
 function route(){
  const id=location.hash.slice(1);
- if(id&&byId[id]) show(byId[id]);
+ if(id&&byId[id]) loadDetailImgs(()=>show(byId[id]));
  else{detail.style.display='none';listView.style.display='block';}
 }
 addEventListener('hashchange',route);
