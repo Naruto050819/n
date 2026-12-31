@@ -2,6 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>棕色尘埃2 · 角色图鉴</title>
+<link rel="preload" href="data/list.json?v=2" as="fetch" crossorigin>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:"LXGW WenKai","KaiTi","STKaiti",serif;background:#fff;color:#333}
 header{padding:20px;text-align:center;border-bottom:2px solid #f7c8d8}
@@ -27,6 +28,7 @@ table{border-collapse:collapse;width:100%}td{border:1px solid #fdeef3;padding:7p
 .gate{text-align:center;padding:10px}.gate button{background:#e75480;color:#fff;border:0;padding:8px 20px;border-radius:20px;font-family:inherit;cursor:pointer}
 .voice{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed #f7c8d8}
 audio{height:32px;max-width:220px}
+#more{text-align:center;color:#e75480;padding:18px;cursor:pointer}
 footer{text-align:center;color:#bbb;padding:24px;font-size:13px}
 </style></head><body>
 <header><h1>棕色尘埃2 · 角色图鉴</h1><div class="sub" id="stat">加载中…</div></header>
@@ -39,31 +41,45 @@ footer{text-align:center;color:#bbb;padding:24px;font-size:13px}
 <select id="fLimited"><option value="">限定不限</option><option value="1">仅限定</option><option value="0">非常驻外</option></select>
 </div>
 <div class="grid" id="grid"></div>
+<div id="more"></div>
 </div>
 <div id="detail"></div>
 <footer>数据来源 GameKee 棕色尘埃2 专区 · 素材版权归 Neowiz / GameKee · 个人收藏站</footer>
-<script src="imgdata-0.js"></script><script src="imgdata-1.js"></script><script src="imgdata-2.js"></script>
 <script>
-let DATA=[],byId={};
+const V='?v=2',BATCH=24;
+let DATA=[],byId={},rows=[],shown=0;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const scriptCache={};
+function loadScript(src){return scriptCache[src]||(scriptCache[src]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src+V;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)}))}
 function resolveImgs(o,map){if(Array.isArray(o))o.forEach(v=>resolveImgs(v,map));else if(o&&typeof o==='object')for(const k in o){if(typeof o[k]==='string'&&map[o[k]])o[k]=map[o[k]];else resolveImgs(o[k],map)}}
-let detailLoaded=false;
-function loadDetailImgs(cb){if(detailLoaded)return cb();let n=0;[3,4,5,6,7,8,9,10].map(i=>'imgdata-'+i+'.js').forEach(src=>{const sc=document.createElement('script');sc.src=src;sc.onload=()=>{if(++n===8){detailLoaded=true;DATA.forEach(x=>{for(let i=3;i<=10;i++)resolveImgs(x,window['IMG_'+i]||{})});cb()}};document.head.appendChild(sc)})}
-fetch('data/costumes.json').then(r=>r.json()).then(d=>{
- DATA=d; d.forEach(x=>for(let i=0;i<=2;i++)resolveImgs(x,window['IMG_'+i]||{})); d.forEach(x=>byId[x.businessId]=x);
- const persons=new Set(d.map(x=>x.person)).size;
- document.getElementById('stat').textContent=`${persons} 位角色 · ${d.length} 套服装`;
+fetch('data/list.json'+V).then(r=>r.json()).then(d=>{
+ DATA=d.items; DATA.forEach(x=>byId[x.id]=x);
+ document.getElementById('stat').textContent=`${d.persons} 位角色 · ${DATA.length} 套服装`;
  render(); route();
-});
+}).catch(()=>{document.getElementById('stat').textContent='加载失败，请刷新'});
+function fillThumbs(batch){
+ const need=[...new Set(batch.map(x=>x.t))];
+ need.forEach(t=>loadScript('thumbs/t'+t+'.js').then(()=>{
+  const m=window['THUMB_'+t]||{};
+  batch.forEach(x=>{if(x.t!==t)return;const img=document.querySelector(`img[data-thumb="${x.id}"]`);if(img&&m[x.id])img.src=m[x.id]});
+ }));
+}
+function appendBatch(){
+ const batch=rows.slice(shown,shown+BATCH); shown+=batch.length;
+ grid.insertAdjacentHTML('beforeend',batch.map(x=>`<div class="card" onclick="location.hash='${x.id}'">
+  <img loading="lazy" decoding="async" data-thumb="${x.id}" alt="${esc(x.n)}">
+  <div class="n">${esc(x.n)}<br><span class="tag">${'★'.repeat(x.g)}</span><span class="tag">${esc(x.e)}</span><span class="tag">${esc(x.a)}</span>${x.l?'<span class="tag">限定</span>':''}</div></div>`).join(''));
+ fillThumbs(batch);
+ more.textContent=shown<rows.length?`加载更多（${shown}/${rows.length}）`:(rows.length?'':'没有符合的服装');
+}
 function render(){
  const q=document.getElementById('q').value.trim(),e=fElement.value,g=fGrade.value,a=fAttack.value,l=fLimited.value;
- const rows=DATA.filter(x=>(!q||x.name.includes(q))&&(!e||x.element===e)&&(!g||x.grade==g)&&(!a||x.attack===a)&&(!l||String(x.limited?1:0)===l));
- grid.innerHTML=rows.map(x=>`<div class="card" onclick="location.hash='${x.businessId}'">
-  <img loading="lazy" src="${esc(x.image)}" alt="${esc(x.name)}">
-  <div class="n">${esc(x.name)}<br><span class="tag">${'★'.repeat(x.grade)}</span><span class="tag">${esc(x.element)}</span><span class="tag">${esc(x.attack)}</span>${x.limited?'<span class="tag">限定</span>':''}</div></div>`).join('')
-  ||'<p style="text-align:center;color:#999">没有符合的服装</p>';
+ rows=DATA.filter(x=>(!q||x.n.includes(q))&&(!e||x.e===e)&&(!g||x.g==g)&&(!a||x.a===a)&&(!l||String(x.l)===l));
+ shown=0; grid.innerHTML=''; appendBatch();
 }
 ['q','fElement','fGrade','fAttack','fLimited'].forEach(id=>document.getElementById(id).addEventListener('input',render));
+more.onclick=appendBatch;
+new IntersectionObserver(es=>{if(es[0].isIntersecting&&shown<rows.length)appendBatch()},{rootMargin:'600px'}).observe(more);
 function statRows(arr){return (arr||[]).map(s=>`<tr><td>${esc(s.label)}</td><td>${esc(s.value)}${s.percent?'%':''}</td></tr>`).join('')}
 function show(x){
  listView.style.display='none'; detail.style.display='block'; window.scrollTo(0,0);
@@ -73,20 +89,20 @@ function show(x){
  detail.innerHTML=`
  <p class="back" onclick="location.hash=''">← 返回列表</p>
  <h1 style="text-align:left">${esc(x.name)}</h1>
- <p><span class="tag">${'★'.repeat(x.grade)}</span><span class="tag">${esc(x.element)}属性</span><span class="tag">${esc(x.attack)}</span>${x.limited?'<span class="tag">限定</span>':''}
+ <p><span class="tag">${'★'.repeat(x.grade)}</span><span class="tag">${esc(x.element)}属性</span><span class="tag">${esc(x.attack)}</span>${x.limited&&x.limited!=='False'?'<span class="tag">限定</span>':''}
  ${(x.tags||[]).map(t=>`<span class="tag">${esc(t.label)}：${esc(t.value)}</span>`).join('')}</p>
  <p>${esc(x.description||'')}</p>
  ${bg?`<img class="hero" src="${esc(bg.image)}" alt="背景">`:''}
- <h2>同角色服装</h2><div class="variants">${(x.costumeVariants||[]).map(v=>`<img title="${esc(v.name)}" class="${v.businessId===x.businessId?'on':''}" src="${esc(v.portrait||v.sd)}" onclick="location.hash='${v.businessId}'">`).join('')}</div>
+ <h2>同角色服装</h2><div class="variants">${(x.costumeVariants||[]).map(v=>`<img loading="lazy" title="${esc(v.name)}" class="${v.businessId===x.businessId?'on':''}" src="${esc(v.portrait||v.sd)}" onclick="location.hash='${v.businessId}'">`).join('')}</div>
  <h2>立绘 / 皮肤 / 技能动画</h2>
  <div class="rigs">${(x.rigs||[]).map((r,i)=>{
    const need=r.requiresVerifiedAdult&&!adultOK;
-   return `<div class="rig"><img loading="lazy" class="${need?'blur':''}" src="${esc(r.image||r.background||'')}" alt="${esc(r.name)}">
+   return `<div class="rig"><img loading="lazy" decoding="async" class="${need?'blur':''}" src="${esc(r.image||r.background||'')}" alt="${esc(r.name)}">
    <p style="text-align:center">${esc(r.name)}${r.requiresVerifiedAdult?' · 成人验证内容':''}</p>
    ${need?`<div class="gate"><button onclick="if(confirm('该内容标记为成人验证，确认你已满18岁？')){sessionStorage.setItem('bd2adult','1');route()}">已满18岁，显示</button></div>`:''}
    ${(r.sceneImages||[]).length?`<div class="variants">${r.sceneImages.map(s=>`<img loading="lazy" class="${need?'blur':''}" src="${esc(s.thumbnail||s.image)}" onclick="window.open('${esc(s.image)}')">`).join('')}</div>`:''}
    </div>`}).join('')||'<p>无立绘数据</p>'}</div>
- <h2>背景图</h2><div class="rigs">${(x.backgrounds||[]).map(b=>`<div class="rig"><img loading="lazy" src="${esc(b.thumbnail||b.image)}" onclick="window.open('${esc(b.image)}')"></div>`).join('')||'<p>无背景</p>'}</div>
+ <h2>背景图</h2><div class="rigs">${(x.backgrounds||[]).map(b=>`<div class="rig"><img loading="lazy" decoding="async" src="${esc(b.thumbnail||b.image)}" onclick="window.open('${esc(b.image)}')"></div>`).join('')||'<p>无背景</p>'}</div>
  <h2>技能：${esc(skill.name||'')}</h2>
  ${skill.icon?`<img src="${esc(skill.icon)}" width="64">`:''}
  ${(skill.levels||[]).map(l=>`<p><b>+${l.level}</b> SP ${esc(l.sp)} · 冷却 ${esc(l.cooldown)}<br>${esc(l.description)}</p>`).join('')}
@@ -101,9 +117,20 @@ function show(x){
  <h2>语音台词</h2>${(x.voices||[]).map(v=>`<div class="voice"><audio controls preload="none" src="${esc(v.audio)}"></audio><span><b>${esc(v.category||v.text)}</b> ${esc(v.content||'')}</span></div>`).join('')||'<p>无语音</p>'}
  `;
 }
+const detailCache={};
 function route(){
  const id=location.hash.slice(1);
- if(id&&byId[id]) loadDetailImgs(()=>show(byId[id]));
+ if(id&&byId[id]){
+  listView.style.display='none'; detail.style.display='block';
+  detail.innerHTML='<p class="back" onclick="location.hash=\'\'">← 返回列表</p><p style="text-align:center;color:#999;padding:40px">加载中…</p>';
+  const p=byId[id].p;
+  if(!detailCache[id])detailCache[id]=Promise.all([
+   fetch('data/d/'+id+'.json'+V).then(r=>r.json()),
+   loadScript('imgs/p'+p+'.js')
+  ]).then(([x])=>{resolveImgs(x,window['PIMG_'+p]||{});return x});
+  detailCache[id].then(x=>{if(location.hash.slice(1)===id)show(x)})
+   .catch(()=>{detail.innerHTML='<p class="back" onclick="location.hash=\'\'">← 返回列表</p><p style="text-align:center">加载失败，请刷新重试</p>'});
+ }
  else{detail.style.display='none';listView.style.display='block';}
 }
 addEventListener('hashchange',route);
