@@ -1,137 +1,21 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>棕色尘埃2 · 角色图鉴</title>
-<link rel="preload" href="data/list.json?v=2" as="fetch" crossorigin>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:"LXGW WenKai","KaiTi","STKaiti",serif;background:#fff;color:#333}
-header{padding:20px;text-align:center;border-bottom:2px solid #f7c8d8}
-h1{margin:0;color:#e75480;font-size:28px}.sub{color:#999;font-size:14px;margin-top:6px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px;position:sticky;top:0;background:#fff;z-index:5;border-bottom:1px solid #fdeef3}
-.bar input,.bar select{padding:8px 12px;border:1px solid #f7c8d8;border-radius:20px;font-family:inherit;font-size:15px;background:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:16px;max-width:1200px;margin:auto}
-.card{border:1px solid #f7c8d8;border-radius:12px;overflow:hidden;cursor:pointer;background:#fff;transition:.15s}
-.card:hover{transform:translateY(-3px);box-shadow:0 6px 18px rgba(231,84,128,.18)}
-.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#fdf2f6}
-.card .n{padding:8px;font-size:15px;text-align:center}
-.tag{display:inline-block;padding:1px 8px;border-radius:10px;background:#fdeef3;color:#e75480;font-size:12px;margin:2px}
-#detail{max-width:1000px;margin:auto;padding:16px;display:none}
-.back{color:#e75480;cursor:pointer;font-size:16px}
-.hero{width:100%;border-radius:14px}
-h2{color:#e75480;border-bottom:1px solid #f7c8d8;padding-bottom:6px}
-table{border-collapse:collapse;width:100%}td{border:1px solid #fdeef3;padding:7px 10px}td:first-child{width:130px;color:#e75480;background:#fdf7fa}
-.variants{display:flex;gap:10px;flex-wrap:wrap}.variants img{width:72px;height:72px;object-fit:cover;border-radius:10px;cursor:pointer;border:2px solid transparent}
-.variants img.on{border-color:#e75480}
-.rigs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.rig img{width:100%;border-radius:10px;background:#fdf2f6}
-.blur{filter:blur(18px)}
-.gate{text-align:center;padding:10px}.gate button{background:#e75480;color:#fff;border:0;padding:8px 20px;border-radius:20px;font-family:inherit;cursor:pointer}
-.voice{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed #f7c8d8}
-audio{height:32px;max-width:220px}
-#more{text-align:center;color:#e75480;padding:18px;cursor:pointer}
-footer{text-align:center;color:#bbb;padding:24px;font-size:13px}
-</style></head><body>
-<header><h1>棕色尘埃2 · 角色图鉴</h1><div class="sub" id="stat">加载中…</div></header>
-<div id="listView">
-<div class="bar">
-<input id="q" placeholder="搜索角色 / 服装">
-<select id="fElement"><option value="">全部属性</option><option>火</option><option>水</option><option>风</option><option>光</option><option>暗</option></select>
-<select id="fGrade"><option value="">全部星级</option><option>5</option><option>4</option><option>3</option></select>
-<select id="fAttack"><option value="">物理 / 魔法</option><option>物理</option><option>魔法</option></select>
-<select id="fLimited"><option value="">限定不限</option><option value="1">仅限定</option><option value="0">非常驻外</option></select>
-</div>
-<div class="grid" id="grid"></div>
-<div id="more"></div>
-</div>
-<div id="detail"></div>
-<footer>数据来源 GameKee 棕色尘埃2 专区 · 素材版权归 Neowiz / GameKee · 个人收藏站</footer>
-<script>
-const V='?v=2',BATCH=24;
-let DATA=[],byId={},rows=[],shown=0;
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const scriptCache={};
-function loadScript(src){return scriptCache[src]||(scriptCache[src]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src+V;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)}))}
-function resolveImgs(o,map){if(Array.isArray(o))o.forEach(v=>resolveImgs(v,map));else if(o&&typeof o==='object')for(const k in o){if(typeof o[k]==='string'&&map[o[k]])o[k]=map[o[k]];else resolveImgs(o[k],map)}}
-fetch('data/list.json'+V).then(r=>r.json()).then(d=>{
- DATA=d.items; DATA.forEach(x=>byId[x.id]=x);
- document.getElementById('stat').textContent=`${d.persons} 位角色 · ${DATA.length} 套服装`;
- render(); route();
-}).catch(()=>{document.getElementById('stat').textContent='加载失败，请刷新'});
-function fillThumbs(batch){
- const need=[...new Set(batch.map(x=>x.t))];
- need.forEach(t=>loadScript('thumbs/t'+t+'.js').then(()=>{
-  const m=window['THUMB_'+t]||{};
-  batch.forEach(x=>{if(x.t!==t)return;const img=document.querySelector(`img[data-thumb="${x.id}"]`);if(img&&m[x.id])img.src=m[x.id]});
- }));
-}
-function appendBatch(){
- const batch=rows.slice(shown,shown+BATCH); shown+=batch.length;
- grid.insertAdjacentHTML('beforeend',batch.map(x=>`<div class="card" onclick="location.hash='${x.id}'">
-  <img loading="lazy" decoding="async" data-thumb="${x.id}" alt="${esc(x.n)}">
-  <div class="n">${esc(x.n)}<br><span class="tag">${'★'.repeat(x.g)}</span><span class="tag">${esc(x.e)}</span><span class="tag">${esc(x.a)}</span>${x.l?'<span class="tag">限定</span>':''}</div></div>`).join(''));
- fillThumbs(batch);
- more.textContent=shown<rows.length?`加载更多（${shown}/${rows.length}）`:(rows.length?'':'没有符合的服装');
-}
-function render(){
- const q=document.getElementById('q').value.trim(),e=fElement.value,g=fGrade.value,a=fAttack.value,l=fLimited.value;
- rows=DATA.filter(x=>(!q||x.n.includes(q))&&(!e||x.e===e)&&(!g||x.g==g)&&(!a||x.a===a)&&(!l||String(x.l)===l));
- shown=0; grid.innerHTML=''; appendBatch();
-}
-['q','fElement','fGrade','fAttack','fLimited'].forEach(id=>document.getElementById(id).addEventListener('input',render));
-more.onclick=appendBatch;
-new IntersectionObserver(es=>{if(es[0].isIntersecting&&shown<rows.length)appendBatch()},{rootMargin:'600px'}).observe(more);
-function statRows(arr){return (arr||[]).map(s=>`<tr><td>${esc(s.label)}</td><td>${esc(s.value)}${s.percent?'%':''}</td></tr>`).join('')}
-function show(x){
- listView.style.display='none'; detail.style.display='block'; window.scrollTo(0,0);
- const adultOK=sessionStorage.getItem('bd2adult')==='1';
- const bg=(x.backgrounds||[])[0];
- const skill=x.skill||{}, panel=x.panel||{};
- detail.innerHTML=`
- <p class="back" onclick="location.hash=''">← 返回列表</p>
- <h1 style="text-align:left">${esc(x.name)}</h1>
- <p><span class="tag">${'★'.repeat(x.grade)}</span><span class="tag">${esc(x.element)}属性</span><span class="tag">${esc(x.attack)}</span>${x.limited&&x.limited!=='False'?'<span class="tag">限定</span>':''}
- ${(x.tags||[]).map(t=>`<span class="tag">${esc(t.label)}：${esc(t.value)}</span>`).join('')}</p>
- <p>${esc(x.description||'')}</p>
- ${bg?`<img class="hero" src="${esc(bg.image)}" alt="背景">`:''}
- <h2>同角色服装</h2><div class="variants">${(x.costumeVariants||[]).map(v=>`<img loading="lazy" title="${esc(v.name)}" class="${v.businessId===x.businessId?'on':''}" src="${esc(v.portrait||v.sd)}" onclick="location.hash='${v.businessId}'">`).join('')}</div>
- <h2>立绘 / 皮肤 / 技能动画</h2>
- <div class="rigs">${(x.rigs||[]).map((r,i)=>{
-   const need=r.requiresVerifiedAdult&&!adultOK;
-   return `<div class="rig"><img loading="lazy" decoding="async" class="${need?'blur':''}" src="${esc(r.image||r.background||'')}" alt="${esc(r.name)}">
-   <p style="text-align:center">${esc(r.name)}${r.requiresVerifiedAdult?' · 成人验证内容':''}</p>
-   ${need?`<div class="gate"><button onclick="if(confirm('该内容标记为成人验证，确认你已满18岁？')){sessionStorage.setItem('bd2adult','1');route()}">已满18岁，显示</button></div>`:''}
-   ${(r.sceneImages||[]).length?`<div class="variants">${r.sceneImages.map(s=>`<img loading="lazy" class="${need?'blur':''}" src="${esc(s.thumbnail||s.image)}" onclick="window.open('${esc(s.image)}')">`).join('')}</div>`:''}
-   </div>`}).join('')||'<p>无立绘数据</p>'}</div>
- <h2>背景图</h2><div class="rigs">${(x.backgrounds||[]).map(b=>`<div class="rig"><img loading="lazy" decoding="async" src="${esc(b.thumbnail||b.image)}" onclick="window.open('${esc(b.image)}')"></div>`).join('')||'<p>无背景</p>'}</div>
- <h2>技能：${esc(skill.name||'')}</h2>
- ${skill.icon?`<img src="${esc(skill.icon)}" width="64">`:''}
- ${(skill.levels||[]).map(l=>`<p><b>+${l.level}</b> SP ${esc(l.sp)} · 冷却 ${esc(l.cooldown)}<br>${esc(l.description)}</p>`).join('')}
- ${(skill.bursts||[]).map(b=>`<p><b>${esc(b.label)}</b> SP ${esc(b.sp)}：${esc(b.description)}</p>`).join('')}
- ${skill.bound?`<p><b>绑定服装加成</b>：${esc(skill.bound)}</p>`:''}
- ${x.talent&&x.talent.name?`<h2>潜力：${esc(x.talent.name)}</h2>${(x.talent.levels||[]).map(l=>`<p>${esc(JSON.stringify(l))}</p>`).join('')}`:''}
- <h2>面板（${panel.level||100}级）</h2><table>${statRows(panel.stats)}</table>
- ${panel.awakening&&panel.awakening.length?`<h2>觉醒</h2><table>${statRows(panel.awakening)}</table>`:''}
- ${panel.engraving&&panel.engraving.length?`<h2>刻印</h2><table>${statRows(panel.engraving)}</table>`:''}
- ${(panel.bindings||[]).map(b=>`<h2>绑定服装：${esc(b.name)}</h2><table>${statRows(b.values)}</table>`).join('')}
- <h2>角色资料</h2><table>${(x.profile||[]).map(p=>`<tr><td>${esc(p.label)}</td><td>${esc(p.value)}</td></tr>`).join('')}</table>
- <h2>语音台词</h2>${(x.voices||[]).map(v=>`<div class="voice"><audio controls preload="none" src="${esc(v.audio)}"></audio><span><b>${esc(v.category||v.text)}</b> ${esc(v.content||'')}</span></div>`).join('')||'<p>无语音</p>'}
- `;
-}
-const detailCache={};
-function route(){
- const id=location.hash.slice(1);
- if(id&&byId[id]){
-  listView.style.display='none'; detail.style.display='block';
-  detail.innerHTML='<p class="back" onclick="location.hash=\'\'">← 返回列表</p><p style="text-align:center;color:#999;padding:40px">加载中…</p>';
-  const p=byId[id].p;
-  if(!detailCache[id])detailCache[id]=Promise.all([
-   fetch('data/d/'+id+'.json'+V).then(r=>r.json()),
-   loadScript('imgs/p'+p+'.js')
-  ]).then(([x])=>{resolveImgs(x,window['PIMG_'+p]||{});return x});
-  detailCache[id].then(x=>{if(location.hash.slice(1)===id)show(x)})
-   .catch(()=>{detail.innerHTML='<p class="back" onclick="location.hash=\'\'">← 返回列表</p><p style="text-align:center">加载失败，请刷新重试</p>'});
- }
- else{detail.style.display='none';listView.style.display='block';}
-}
-addEventListener('hashchange',route);
-</script></body></html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="https://bd2l2dviewer.jelosus1.dev/favicon.ico">
+    <link rel="preload" as="image" href="https://bd2l2dviewer.jelosus1.dev/assets/ui/loading-circle.png" fetchpriority="high">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="棕色尘埃2 L2D 查看器 · 查看抽卡游戏《棕色尘埃2》的角色动画。">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="棕色尘埃2 L2D 查看器">
+    <meta property="og:description" content="查看《棕色尘埃2》的角色动画。">
+    <meta property="og:url" content="https://bd2l2dviewer.jelosus1.dev/">
+    <link rel="canonical" href="https://bd2l2dviewer.jelosus1.dev/">
+    <title>棕色尘埃2 L2D 查看器</title>
+    <script type="module" crossorigin src="./assets/index-Dd6RZFvr.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Hq1hwrBp.css">
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>
